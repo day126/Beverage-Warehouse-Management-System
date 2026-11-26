@@ -83,7 +83,7 @@
                                     name="email"
                                     autocomplete="username"
                                     class="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none"
-                                    value="{{ old('email', 'admin') }}"
+                                    value="{{ old('email') }}"
                                     placeholder="admin atau nama@gudang.com"
                                     required
                                 >
