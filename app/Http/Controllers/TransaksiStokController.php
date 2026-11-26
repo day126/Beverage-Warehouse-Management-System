@@ -19,7 +19,7 @@ class TransaksiStokController extends Controller
 {
     public function index(): View
     {
-        $transaksis = TransaksiStok::with('barang')
+        $transaksis = TransaksiStok::with(['barang', 'supplier'])
             ->latest('tanggal')
             ->latest()
             ->get();

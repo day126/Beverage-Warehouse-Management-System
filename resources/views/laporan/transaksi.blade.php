@@ -125,7 +125,7 @@
                                     {{ $tr->jenis === 'masuk' ? '+' : '-' }}{{ $tr->jumlah }} btl
                                 </td>
                                 <td class="py-3 px-3 text-text-secondary">
-                                    {{ $tr->supplier ?? $tr->divisi ?? '-' }}
+                                    {{ $tr->supplier?->name ?? $tr->divisi ?? '-' }}
                                 </td>
                                 <td class="py-3 px-3 font-tabular-data text-text-muted">
                                     {{ $tr->referensi ?? '-' }}

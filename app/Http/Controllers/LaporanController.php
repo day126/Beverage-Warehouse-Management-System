@@ -36,7 +36,7 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $query = TransaksiStok::with('barang')
+        $query = TransaksiStok::with(['barang', 'supplier'])
             ->whereMonth('tanggal', $bulan)
             ->whereYear('tanggal', $tahun);
 
@@ -211,7 +211,7 @@ class LaporanController extends Controller
         $bulan = $filters['bulan'] ?? date('m');
         $tahun = $filters['tahun'] ?? date('Y');
 
-        $transaksis = TransaksiStok::with('barang')
+        $transaksis = TransaksiStok::with(['barang', 'supplier'])
             ->whereMonth('tanggal', $bulan)
             ->whereYear('tanggal', $tahun)
             ->orderBy('tanggal')
@@ -301,7 +301,7 @@ class LaporanController extends Controller
 
     public function exportCsvSemua(): StreamedResponse
     {
-        $transaksis = TransaksiStok::with('barang')
+        $transaksis = TransaksiStok::with(['barang', 'supplier'])
             ->orderBy('tanggal')
             ->get();
 
