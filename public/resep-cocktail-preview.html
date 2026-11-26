@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta content="web_dashboard" name="shell-type"/>
+    <title>Resep Cocktail | Smart WMS Minuman & Bar ERP</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        @layer base {
+            html, body { margin: 0; padding: 0; }
+            body { overscroll-behavior: none; }
+            main > :first-child { margin-top: 0 !important; }
+            main > :last-child { margin-bottom: 0 !important; }
+        }
+        ::-webkit-scrollbar { display: none; }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-surface-variant": "#414845",
+                        "surface-container": "#e5eeff",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#f8f9ff",
+                        "surface-container-high": "#dce9ff",
+                        "sidebar-surface": "#163B32",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "on-secondary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "secondary-fixed-dim": "#6bd8cb",
+                        "on-background": "#0b1c30",
+                        "secondary-container": "#86f2e4",
+                        "error": "#ba1a1a",
+                        "on-secondary-container": "#006f66",
+                        "sidebar-base": "#112D26",
+                        "callout-warm-bg": "#FBF7EE",
+                        "sidebar-active": "#1F4D42",
+                        "on-primary-container": "#7fa599",
+                        "surface-container-lowest": "#ffffff",
+                        "text-secondary": "#475569",
+                        "outline": "#717975",
+                        "callout-warm-border": "#F3E8D0",
+                        "on-secondary-fixed": "#00201d",
+                        "error-container": "#ffdad6",
+                        "secondary": "#006a61",
+                        "tertiary-container": "#4d2e00",
+                        "surface-variant": "#d3e4fe",
+                        "primary-fixed-dim": "#a8cfc2",
+                        "inverse-surface": "#213145",
+                        "on-tertiary-container": "#db8c00",
+                        "surface-tint": "#41655b",
+                        "primary-container": "#163b32",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed": "#ffddb8",
+                        "on-secondary-fixed-variant": "#005049",
+                        "border-subtle": "#E5E7EB",
+                        "on-surface": "#0b1c30",
+                        "status-danger": "#EF4444",
+                        "on-primary": "#ffffff",
+                        "canvas-bg": "#F7F7F3",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "status-warning": "#F59E0B",
+                        "sidebar-border": "#1D473D",
+                        "card-surface": "#FFFFFF",
+                        "on-primary-fixed-variant": "#294d44",
+                        "outline-variant": "#c1c8c4",
+                        "surface-container-low": "#eff4ff",
+                        "border-strong": "#D1D5DB",
+                        "status-safe": "#10B981",
+                        "surface-container-highest": "#d3e4fe",
+                        "secondary-fixed": "#89f5e7",
+                        "surface-dim": "#cbdbf5",
+                        "background": "#f8f9ff",
+                        "inverse-on-surface": "#eaf1ff",
+                        "surface": "#f8f9ff",
+                        "status-warning-bg": "#FEF3C7",
+                        "on-tertiary-fixed": "#2a1700",
+                        "primary-fixed": "#c3ebde",
+                        "on-primary-fixed": "#002019",
+                        "primary": "#00251d",
+                        "inverse-primary": "#a8cfc2",
+                        "text-muted": "#94A3B8",
+                        "text-primary": "#0F172A",
+                        "canvas-subtle": "#F4F5F0",
+                        "status-danger-bg": "#FEE2E2",
+                        "tertiary": "#301b00",
+                        "status-safe-bg": "#ECFDF5"
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.25rem",
+                        lg: "0.5rem",
+                        xl: "0.75rem",
+                        full: "9999px"
+                    },
+                    spacing: {
+                        "margin-mobile": "1rem",
+                        margin: "1.5rem",
+                        "space-sm": "0.5rem",
+                        "space-xl": "2rem",
+                        "space-md": "0.875rem",
+                        "gutter-lg": "1.5rem",
+                        gutter: "1rem",
+                        "space-xs": "0.25rem",
+                        "space-lg": "1.25rem"
+                    },
+                    fontFamily: {
+                        "label-sm": ["Inter"],
+                        "tabular-data": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "metric-stat": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    fontSize: {
+                        "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.02em", fontWeight: "600" }],
+                        "tabular-data": ["13px", { lineHeight: "18px", fontWeight: "500" }],
+                        "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+                        "metric-stat": ["24px", { lineHeight: "30px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "headline-lg": ["22px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "600" }],
+                        "body-lg": ["15px", { lineHeight: "22px", fontWeight: "400" }],
+                        "headline-xl": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "headline-lg-mobile": ["18px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600" }],
+                        "label-md": ["13px", { lineHeight: "18px", fontWeight: "600" }],
+                        "body-md": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+                        "headline-md": ["16px", { lineHeight: "22px", fontWeight: "600" }]
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-canvas-bg font-body-md text-text-primary min-h-screen">
+    <!-- SIDEBAR -->
+    <aside class="fixed left-0 top-0 h-full w-64 bg-sidebar-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+        <div class="flex flex-col flex-1 min-h-0">
+            <!-- Brand -->
+            <a href="/" class="h-16 px-gutter flex items-center gap-space-sm bg-sidebar-base shrink-0 hover:opacity-95 transition-opacity">
+                <img alt="Smart WMS Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Ue0YMSmDx4dOad101HNNxSo-QJt6UtWD7PzxXeGLPWOOPBFq8QvmKq8Wounr4hS8baBZ-xDcl4zlsMEqKi5swg31usJjp2ee1VEtEIoftQTrTnSApUuk9IgMFCdyZpZC53So2bqsmboMF6ED6krdzsY7ocjsJ3uR8SLXHp2Y81qQ3Rr5wF2huvlKGu4DBl3Goaj4QoucCpO1mr69CBRFJltS4wF2sCxw40QS8YkbwmY2z3VIoG00CqA48"/>
+                <div class="flex flex-col min-w-0">
+                    <span class="font-headline-md text-headline-md text-on-primary leading-tight truncate">Smart WMS</span>
+                    <span class="font-label-sm text-label-sm text-primary-fixed-dim uppercase tracking-wider truncate">Minuman &amp; Bar ERP</span>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <div class="flex-1 overflow-y-auto px-space-sm py-space-md">
+                <div class="px-space-sm mb-space-xs">
+                    <span class="font-label-sm text-label-sm text-primary-fixed-dim uppercase tracking-wider">Operasional Utama</span>
+                </div>
+                <nav class="flex flex-col gap-space-xs">
+                    <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-primary-fixed hover:bg-sidebar-active hover:text-on-primary transition-colors" data-path="dashboard" href="/">
+                        <span class="material-symbols-outlined text-space-lg shrink-0">dashboard</span>
+                        <span class="font-label-md text-label-md truncate">Dashboard</span>
+                    </a>
+                    <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-primary-fixed hover:bg-sidebar-active hover:text-on-primary transition-colors" data-path="stok-minuman" href="/barang">
+                        <span class="material-symbols-outlined text-space-lg shrink-0">liquor</span>
+                        <span class="font-label-md text-label-md truncate">Stok Minuman</span>
+                    </a>
+                    <div class="flex flex-col gap-space-xs">
+                        <a class="flex items-center justify-between px-space-md py-space-sm rounded-lg text-primary-fixed hover:bg-sidebar-active hover:text-on-primary transition-colors" data-path="transaksi" href="/transaksi">
+                            <div class="flex items-center gap-space-sm min-w-0">
+                                <span class="material-symbols-outlined text-space-lg shrink-0">sync_alt</span>
+                                <span class="font-label-md text-label-md truncate">Transaksi</span>
+                            </div>
+                            <span class="material-symbols-outlined text-body-md text-primary-fixed-dim">expand_more</span>
+                        </a>
+                        <div class="pl-space-xl flex flex-col gap-space-xs">
+                            <a class="flex items-center gap-space-xs py-space-xs px-space-sm rounded text-primary-fixed-dim hover:text-on-primary hover:bg-sidebar-active transition-colors" data-path="barang-masuk" href="/transaksi/masuk">
+                                <span class="material-symbols-outlined text-body-sm">input</span>
+                                <span class="font-body-sm text-body-sm truncate">Barang Masuk</span>
+                            </a>
+                            <a class="flex items-center gap-space-xs py-space-xs px-space-sm rounded text-primary-fixed-dim hover:text-on-primary hover:bg-sidebar-active transition-colors" data-path="barang-keluar" href="/transaksi/keluar">
+                                <span class="material-symbols-outlined text-body-sm">output</span>
+                                <span class="font-body-sm text-body-sm truncate">Barang Keluar</span>
+                            </a>
+                            <a class="flex items-center gap-space-xs py-space-xs px-space-sm rounded text-primary-fixed-dim hover:text-on-primary hover:bg-sidebar-active transition-colors" data-path="transfer-lokasi" href="/transaksi">
+                                <span class="material-symbols-outlined text-body-sm">swap_horiz</span>
+                                <span class="font-body-sm text-body-sm truncate">Transfer Lokasi</span>
+                            </a>
+                            <a class="flex items-center gap-space-xs py-space-xs px-space-sm rounded text-primary-fixed-dim hover:text-on-primary hover:bg-sidebar-active transition-colors" data-path="riwayat-transaksi" href="/transaksi">
+                                <span class="material-symbols-outlined text-body-sm">history</span>
+                                <span class="font-body-sm text-body-sm truncate">Riwayat Transaksi</span>
+                            </a>
+                        </div>
+                    </div>
+                    <a aria-current="page" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg transition-colors bg-sidebar-active text-on-primary font-label-md" data-path="resep-cocktail" href="/resep-cocktail">
+                        <span class="material-symbols-outlined text-space-lg shrink-0">local_bar</span>
+                        <span class="font-label-md text-label-md truncate">Resep Cocktail</span>
+                    </a>
+                    <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-primary-fixed hover:bg-sidebar-active hover:text-on-primary transition-colors" data-path="penjualan" href="/monitoring-stok">
+                        <span class="material-symbols-outlined text-space-lg shrink-0">point_of_sale</span>
+                        <span class="font-label-md text-label-md truncate">Penjualan</span>
+                    </a>
+                    <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-primary-fixed hover:bg-sidebar-active hover:text-on-primary transition-colors" data-path="stock-opname" href="/monitoring-stok">
+                        <span class="material-symbols-outlined text-space-lg shrink-0">fact_check</span>
+                        <span class="font-label-md text-label-md truncate">Stock Opname</span>
+                    </a>
+                    <div class="my-space-xs">
+                        <div class="px-space-sm mb-space-xs">
+                            <span class="font-label-sm text-label-sm text-primary-fixed-dim uppercase tracking-wider">Tata Kelola</span>
+                        </div>
+                    </div>
+                    <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-primary-fixed hover:bg-sidebar-active hover:text-on-primary transition-colors" data-path="laporan" href="/laporan/stok">
+                        <span class="material-symbols-outlined text-space-lg shrink-0">insights</span>
+                        <span class="font-label-md text-label-md truncate">Laporan</span>
+                    </a>
+                    <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-primary-fixed hover:bg-sidebar-active hover:text-on-primary transition-colors" data-path="pengaturan" href="/monitoring-stok">
+                        <span class="material-symbols-outlined text-space-lg shrink-0">settings</span>
+                        <span class="font-label-md text-label-md truncate">Pengaturan</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+        <!-- Profile bar -->
+        <div class="p-space-sm bg-sidebar-base shrink-0">
+            <div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-sidebar-surface">
+                <span class="material-symbols-outlined text-primary-fixed-dim text-space-lg shrink-0">warehouse</span>
+                <div class="flex flex-col min-w-0">
+                    <span class="font-label-sm text-label-sm text-on-primary truncate">Gudang F&amp;B</span>
+                    <span class="font-body-sm text-body-sm text-primary-fixed-dim truncate">The Drink Inventory</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="pl-64">
+        <!-- TOP HEADER -->
+        <header class="fixed top-0 left-64 right-0 h-16 bg-card-surface shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-margin border-b border-border-subtle/50">
+            <div class="flex items-center gap-gutter flex-1 max-w-xl">
+                <div class="flex items-center gap-space-xs text-text-muted shrink-0">
+                    <span class="material-symbols-outlined text-headline-md">calendar_today</span>
+                    <span class="font-tabular-data text-tabular-data text-text-secondary whitespace-nowrap">Selasa, 29 April 2025</span>
+                </div>
+                <div class="relative w-full max-w-md">
+                    <span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-body-lg text-text-muted">search</span>
+                    <input class="w-full h-9 pl-space-xl pr-space-md bg-canvas-subtle rounded-lg font-body-sm text-body-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:bg-card-surface transition-all border border-transparent focus:border-border-subtle" placeholder="Cari minuman, menu, transaksi..." type="text"/>
+                </div>
+            </div>
+            <div class="flex items-center gap-margin shrink-0">
+                <button class="relative p-space-xs text-text-secondary hover:text-text-primary transition-colors" type="button">
+                    <span class="material-symbols-outlined text-headline-md">notifications</span>
+                    <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-status-danger"></span>
+                </button>
+                <div class="flex items-center gap-space-sm pl-space-sm">
+                    <div class="text-right hidden sm:flex flex-col">
+                        <span class="font-label-md text-label-md text-text-primary leading-snug">Adi Putra</span>
+                        <span class="font-body-sm text-body-sm text-text-muted leading-tight">Manager Warehouse</span>
+                    </div>
+                    <img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCaOz2dmGdtO74MTcDetTs3BFRxgnK57A9wLSIgcBJoFeMpmfo5tfBD_FavNYl5RWoImULnVFswH0GNgO_52G9SoRKa2w3HohhLnm2JYFJ644OHtsoeVs5QD9nLCXP-XkoGfDrD2bLRPIOubo4Ch3jh_Swr2Fkw5En2hcnJp4Ymq2rQ2L7cWZ26iNKQXq3spWxSqRR68iVA4JEfZEL45xtVOtlTgRUoAwV2mHKcx5sbuu8jA4LgeOo-"/>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN BODY -->
+        <main class="relative pt-16 bg-canvas-bg min-h-screen">
+            <div class="w-full px-margin py-margin">
+                <div class="flex flex-col w-full gap-gutter">
+                    <!-- Top Navigation & Action Header -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter">
+                        <div>
+                            <div class="flex items-center gap-space-sm mb-space-xs">
+                                <span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-status-safe-bg text-secondary font-label-sm text-label-sm tracking-wide">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-status-safe mr-1.5"></span>
+                                    Beverage Cost Engine v3.4
+                                </span>
+                                <span class="text-text-muted font-body-sm text-body-sm">· Sinkronisasi POS Bar Real-Time</span>
+                            </div>
+                            <h1 class="font-headline-xl text-headline-xl text-text-primary tracking-tight">Resep Cocktail</h1>
+                            <p class="font-body-md text-body-md text-text-secondary mt-0.5">Kelola resep, takaran bahan (ml), kalkulasi HPP otomatis, dan margin keuntungan bar.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-space-sm">
+                            <button class="h-9 px-space-md rounded-lg bg-card-surface text-text-secondary shadow-sm hover:text-text-primary transition-colors flex items-center gap-space-xs font-label-md text-label-md border border-border-subtle" type="button" onclick="alert('Membuka Simulator HPP...')">
+                                <span class="material-symbols-outlined text-space-lg text-secondary">calculate</span>
+                                <span>Simulasi Costing HPP</span>
+                            </button>
+                            <button class="h-9 px-space-md rounded-lg bg-sidebar-surface text-on-primary shadow-sm hover:bg-sidebar-base transition-colors flex items-center gap-space-xs font-label-md text-label-md" type="button" onclick="alert('Membuka Formulir Tambah Resep...')">
+                                <span class="material-symbols-outlined text-space-lg">add</span>
+                                <span>Tambah Resep Baru</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search, Filter & KPI Quick Stats Row -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter items-center">
+                        <!-- Search and Category Filters (xl:col-span-8) -->
+                        <div class="xl:col-span-8 flex flex-col md:flex-row items-stretch md:items-center gap-space-sm">
+                            <div class="relative flex-1">
+                                <span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-body-lg text-text-muted">search</span>
+                                <input class="w-full h-10 pl-space-xl pr-space-md bg-card-surface rounded-lg font-body-sm text-body-sm text-text-primary shadow-sm border border-border-subtle focus:outline-none" id="recipeSearchInput" placeholder="Cari menu cocktail, mocktail, bahan..." type="text"/>
+                            </div>
+                            <div class="flex items-center gap-space-xs overflow-x-auto p-1 bg-card-surface rounded-lg shadow-sm border border-border-subtle" id="catPillGroup">
+                                <button data-filter="all" class="cat-filter-btn px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm whitespace-nowrap transition-all shadow-sm" type="button">
+                                    Semua Resep (18)
+                                </button>
+                                <button data-filter="signature" class="cat-filter-btn px-space-md py-1.5 rounded-lg text-text-secondary hover:text-text-primary font-label-sm text-label-sm whitespace-nowrap transition-colors" type="button">
+                                    Signature Cocktails (6)
+                                </button>
+                                <button data-filter="classic" class="cat-filter-btn px-space-md py-1.5 rounded-lg text-text-secondary hover:text-text-primary font-label-sm text-label-sm whitespace-nowrap transition-colors" type="button">
+                                    Classic Cocktails (8)
+                                </button>
+                                <button data-filter="mocktail" class="cat-filter-btn px-space-md py-1.5 rounded-lg text-text-secondary hover:text-text-primary font-label-sm text-label-sm whitespace-nowrap transition-colors" type="button">
+                                    Mocktails (4)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Micro Metric Chips (xl:col-span-4) -->
+                        <div class="xl:col-span-4 flex items-center justify-between xl:justify-end gap-gutter bg-callout-warm-bg rounded-lg p-space-sm shadow-sm border border-callout-warm-border">
+                            <div class="flex items-center gap-space-sm pl-space-xs">
+                                <span class="material-symbols-outlined text-status-safe text-metric-stat">pie_chart</span>
+                                <div>
+                                    <div class="font-label-sm text-label-sm text-text-muted">Avg. Beverage Cost</div>
+                                    <div class="font-headline-md text-headline-md text-text-primary">28.4% <span class="font-body-sm text-body-sm text-status-safe font-medium">Optimal</span></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-space-sm pr-space-xs">
+                                <span class="material-symbols-outlined text-secondary text-metric-stat">savings</span>
+                                <div>
+                                    <div class="font-label-sm text-label-sm text-text-muted">Avg. Margin</div>
+                                    <div class="font-headline-md text-headline-md text-text-primary">76.2%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Master-Detail Split Grid (45% vs 55%) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+                        <!-- LEFT PANEL: Recipe Cards List (5 cols on lg / ~42-45%) -->
+                        <div class="lg:col-span-5 flex flex-col gap-space-sm">
+                            <div class="flex items-center justify-between px-space-xs">
+                                <span class="font-label-sm text-label-sm text-text-muted uppercase tracking-wider">Katalog Resep (18 Terdaftar)</span>
+                                <div class="flex items-center gap-space-xs text-text-secondary font-label-sm text-label-sm">
+                                    <span>Sortir:</span>
+                                    <span class="font-semibold text-text-primary cursor-pointer flex items-center">Margin Tertinggi <span class="material-symbols-outlined text-body-sm">expand_more</span></span>
+                                </div>
+                            </div>
+
+                            <!-- Card 1: Mojito (ACTIVE SELECTED) -->
+                            <div class="recipe-card group relative p-space-md rounded-xl bg-canvas-subtle shadow-md border-l-4 border-primary-container cursor-pointer transition-all hover:bg-canvas-subtle" data-recipe-id="mojito" data-cat="classic">
+                                <div class="flex items-start gap-space-md">
+                                    <img alt="Mojito" class="w-16 h-16 rounded-lg object-cover shrink-0 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCE_wshI3fK_Ur2hE00nT-HVXIAqBILp0sigDkiqqAERw-4ehdBlSTf7NnCDmoUfzYrUi4q2RGdWY8XnR1Rw_1cJKdgnH1szvDk5epYhAwSSDUOyFUxA0veDMTDN9IMd5IOlY3-x0LvnW1g_vHSk2Fs4cxlKvEY1RLDcG7wa5Gtdu4ytoZM1ZrxLOyp19DV7uGuIzxdhFdkbonH4q8oV-BdEbz62IkualhsZGjcxDuIt3lT359t5Hea"/>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-space-xs mb-0.5">
+                                            <h3 class="font-headline-md text-headline-md text-text-primary truncate group-hover:text-secondary transition-colors">Mojito</h3>
+                                            <span class="px-space-xs py-0.5 rounded-full bg-status-safe-bg text-secondary font-label-sm text-label-sm">Classic</span>
+                                        </div>
+                                        <div class="flex items-center gap-space-sm text-text-muted font-body-sm text-body-sm mb-space-xs">
+                                            <span class="flex items-center gap-0.5"><span class="material-symbols-outlined text-body-sm">local_bar</span> Highball</span>
+                                            <span>•</span>
+                                            <span class="text-secondary font-medium">2,14 poin</span>
+                                        </div>
+                                        <div class="flex items-center justify-between pt-space-xs bg-canvas-subtle/80 rounded px-space-xs">
+                                            <div class="flex flex-col">
+                                                <span class="font-label-sm text-label-sm text-text-muted">Harga Jual</span>
+                                                <span class="font-tabular-data text-tabular-data text-text-primary font-semibold">Rp 85.000</span>
+                                            </div>
+                                            <div class="flex flex-col text-right">
+                                                <span class="font-label-sm text-label-sm text-text-muted">HPP / Margin</span>
+                                                <span class="font-tabular-data text-tabular-data text-status-safe font-semibold">Rp 18.200 <span class="text-text-secondary font-normal">(78.6%)</span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Margarita -->
+                            <div class="recipe-card group relative p-space-md rounded-xl bg-card-surface shadow-sm border border-border-subtle/60 cursor-pointer transition-all hover:shadow-md hover:bg-canvas-subtle" data-recipe-id="margarita" data-cat="classic">
+                                <div class="flex items-start gap-space-md">
+                                    <img alt="Margarita" class="w-16 h-16 rounded-lg object-cover shrink-0 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsytvOFaOeFy6h99ZpGBNlzNdRaIKe0o28q-xva80mpIU3oA93tt84Ku19SKim-ooorarCYMbql6pijsi5E4vHUGqqed_2_cb2f1T2g7uq5VLv52C1lm_0wuQit1TVDN6l1s9Dx6y1cOkEftIq_iXKD3Qb8S8tpKzcfqsiOgTaXHyZ8fbmrL_1YmXQij_xNhRjZmtyhavsmKJk6zcDb1WXDHyxolVebj8sPxGRBWWalf6JZ2MWhe4M"/>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-space-xs mb-0.5">
+                                            <h3 class="font-headline-md text-headline-md text-text-primary truncate group-hover:text-secondary transition-colors">Margarita</h3>
+                                            <span class="px-space-xs py-0.5 rounded-full bg-callout-warm-bg text-on-tertiary-container font-label-sm text-label-sm">Classic</span>
+                                        </div>
+                                        <div class="flex items-center gap-space-sm text-text-muted font-body-sm text-body-sm mb-space-xs">
+                                            <span class="flex items-center gap-0.5"><span class="material-symbols-outlined text-body-sm">wine_bar</span> Coupe</span>
+                                            <span>•</span>
+                                            <span class="text-secondary font-medium">2,57 poin</span>
+                                        </div>
+                                        <div class="flex items-center justify-between pt-space-xs bg-canvas-subtle/80 rounded px-space-xs">
+                                            <div class="flex flex-col">
+                                                <span class="font-label-sm text-label-sm text-text-muted">Harga Jual</span>
+                                                <span class="font-tabular-data text-tabular-data text-text-primary font-semibold">Rp 90.000</span>
+                                            </div>
+                                            <div class="flex flex-col text-right">
+                                                <span class="font-label-sm text-label-sm text-text-muted">HPP / Margin</span>
+                                                <span class="font-tabular-data text-tabular-data text-status-safe font-semibold">Rp 22.400 <span class="text-text-secondary font-normal">(75.1%)</span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: Negroni -->
+                            <div class="recipe-card group relative p-space-md rounded-xl bg-card-surface shadow-sm border border-border-subtle/60 cursor-pointer transition-all hover:shadow-md hover:bg-canvas-subtle" data-recipe-id="negroni" data-cat="classic">
+                                <div class="flex items-start gap-space-md">
+                                    <img alt="Negroni" class="w-16 h-16 rounded-lg object-cover shrink-0 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7nJO-kqSEg2aZwE9S112XgMsxnXF6xD50mmaNtQ2Y5wx1wVOgwrnl_CJoQS3xpn1Rm-M16uDwxeqPy1iLV09Jm0RshzTYwuS8MpdhFeKmC1M6QH4s1bKgEOaykVVPMl0Us5wwMJcWqifc0iurS7Kiew_FVmFe2RpDs56rAIDH9c8w9ZDc1YaksF4cUh6nQQ3wmJQo69gygvllaV0EzoExyRfyD122wwtO2ExjSGR6GITwoL2uQLz9"/>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-space-xs mb-0.5">
+                                            <h3 class="font-headline-md text-headline-md text-text-primary truncate group-hover:text-secondary transition-colors">Negroni</h3>
+                                            <span class="px-space-xs py-0.5 rounded-full bg-callout-warm-bg text-on-tertiary-container font-label-sm text-label-sm">Classic</span>
+                                        </div>
+                                        <div class="flex items-center gap-space-sm text-text-muted font-body-sm text-body-sm mb-space-xs">
+                                            <span class="flex items-center gap-0.5"><span class="material-symbols-outlined text-body-sm">glass_cup</span> Rocks</span>
+                                            <span>•</span>
+                                            <span class="text-secondary font-medium">2,86 poin</span>
+                                        </div>
+                                        <div class="flex items-center justify-between pt-space-xs bg-canvas-subtle/80 rounded px-space-xs">
+                                            <div class="flex flex-col">
+                                                <span class="font-label-sm text-label-sm text-text-muted">Harga Jual</span>
+                                                <span class="font-tabular-data text-tabular-data text-text-primary font-semibold">Rp 95.000</span>
+                                            </div>
+                                            <div class="flex flex-col text-right">
+                                                <span class="font-label-sm text-label-sm text-text-muted">HPP / Margin</span>
+                                                <span class="font-tabular-data text-tabular-data text-status-safe font-semibold">Rp 24.500 <span class="text-text-secondary font-normal">(74.2%)</span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Long Island Iced Tea -->
+                            <div class="recipe-card group relative p-space-md rounded-xl bg-card-surface shadow-sm border border-border-subtle/60 cursor-pointer transition-all hover:shadow-md hover:bg-canvas-subtle" data-recipe-id="long-island" data-cat="signature">
+                                <div class="flex items-start gap-space-md">
+                                    <img alt="Long Island Iced Tea" class="w-16 h-16 rounded-lg object-cover shrink-0 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUWABQ5AYPCwwAaQdx-hClJKIRXOwUBZSVsB-TiLATUp8JZ1KM-gW4aCo51s0ebU1nHxAimoENDCMrGjOMygczpIc9ha6P2kOucv_fwaROpA2z6pJjwLP4G5mFoN8uIqBVqV0FNwy2aq79-9a2szIvxUTVeAqEHXOerYI0YlvBLqK7sYS1PiQILA_WBjUTqh1XkNRzr_E1pck6MH395VgTWiQhE81ajK75WNRGMwai7dc4T7ihjrPd"/>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-space-xs mb-0.5">
+                                            <h3 class="font-headline-md text-headline-md text-text-primary truncate group-hover:text-secondary transition-colors">Long Island Iced Tea</h3>
+                                            <span class="px-space-xs py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm">Signature High</span>
+                                        </div>
+                                        <div class="flex items-center gap-space-sm text-text-muted font-body-sm text-body-sm mb-space-xs">
+                                            <span class="flex items-center gap-0.5"><span class="material-symbols-outlined text-body-sm">local_bar</span> Collins</span>
+                                            <span>•</span>
+                                            <span class="text-secondary font-medium">3,21 poin</span>
+                                        </div>
+                                        <div class="flex items-center justify-between pt-space-xs bg-canvas-subtle/80 rounded px-space-xs">
+                                            <div class="flex flex-col">
+                                                <span class="font-label-sm text-label-sm text-text-muted">Harga Jual</span>
+                                                <span class="font-tabular-data text-tabular-data text-text-primary font-semibold">Rp 110.000</span>
+                                            </div>
+                                            <div class="flex flex-col text-right">
+                                                <span class="font-label-sm text-label-sm text-text-muted">HPP / Margin</span>
+                                                <span class="font-tabular-data text-tabular-data text-status-safe font-semibold">Rp 28.000 <span class="text-text-secondary font-normal">(74.5%)</span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 5: Espresso Martini -->
+                            <div class="recipe-card group relative p-space-md rounded-xl bg-card-surface shadow-sm border border-border-subtle/60 cursor-pointer transition-all hover:shadow-md hover:bg-canvas-subtle" data-recipe-id="espresso-martini" data-cat="signature">
+                                <div class="flex items-start gap-space-md">
+                                    <img alt="Espresso Martini" class="w-16 h-16 rounded-lg object-cover shrink-0 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcme_IpGxxxpA_ShUzsIjoTqO4Cr0hvUjTgCHjZuQJqsB6Vtv6mtSE0TMv36PkkfTL2UA_WMklKcoSgZ9DeWrmjAmbQlK794c9eOsavsoSXWF-592RNhhwu078XVDWxApw3KMGrAGB4a9asFxtihlbaDBx3TH4Fcfzhu0vohM6vEoLo0AASkMgRKATUQVn0YZfeTGmOYIg3Xv1k2x_ofDxVHGReUwWWVvOYOieEj7E7Ng3naILElFH"/>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-space-xs mb-0.5">
+                                            <h3 class="font-headline-md text-headline-md text-text-primary truncate group-hover:text-secondary transition-colors">Espresso Martini</h3>
+                                            <span class="px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">Signature</span>
+                                        </div>
+                                        <div class="flex items-center gap-space-sm text-text-muted font-body-sm text-body-sm mb-space-xs">
+                                            <span class="flex items-center gap-0.5"><span class="material-symbols-outlined text-body-sm">wine_bar</span> Martini</span>
+                                            <span>•</span>
+                                            <span class="text-secondary font-medium">2,15 poin</span>
+                                        </div>
+                                        <div class="flex items-center justify-between pt-space-xs bg-canvas-subtle/80 rounded px-space-xs">
+                                            <div class="flex flex-col">
+                                                <span class="font-label-sm text-label-sm text-text-muted">Harga Jual</span>
+                                                <span class="font-tabular-data text-tabular-data text-text-primary font-semibold">Rp 95.000</span>
+                                            </div>
+                                            <div class="flex flex-col text-right">
+                                                <span class="font-label-sm text-label-sm text-text-muted">HPP / Margin</span>
+                                                <span class="font-tabular-data text-tabular-data text-status-safe font-semibold">Rp 21.000 <span class="text-text-secondary font-normal">(77.9%)</span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT PANEL: Detailed Recipe Inspector & Dynamic Cost Calculator (7 cols on lg / ~55-58%) -->
+                        <div class="lg:col-span-7 flex flex-col gap-gutter" id="recipeInspector">
+                            <!-- Main Inspector Card -->
+                            <div class="p-space-lg rounded-xl bg-card-surface shadow-sm border border-border-subtle/60 flex flex-col gap-space-lg">
+                                <!-- Detail Header -->
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+                                    <div>
+                                        <div class="flex items-center gap-space-xs mb-1">
+                                            <span class="px-space-xs py-0.5 rounded-full bg-status-safe-bg text-secondary font-label-sm text-label-sm flex items-center gap-1">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-status-safe"></span> Aktif di Bar POS
+                                            </span>
+                                            <span class="text-text-muted text-body-sm font-body-sm" id="inspCode">ID: RCP-CL-001</span>
+                                        </div>
+                                        <h2 class="font-headline-xl text-headline-xl text-text-primary tracking-tight" id="inspTitle">
+                                            Mojito <span class="text-text-muted font-headline-lg text-headline-lg font-normal" id="inspSub">(Classic Cocktail)</span>
+                                        </h2>
+                                    </div>
+                                    <!-- Quick Action Buttons -->
+                                    <div class="flex items-center gap-space-xs shrink-0">
+                                        <button class="h-8 px-space-sm rounded-lg bg-canvas-subtle hover:bg-surface-variant text-text-secondary hover:text-text-primary font-label-sm text-label-sm transition-colors flex items-center gap-1 shadow-sm border border-border-subtle/40" title="Cetak Spec Sheet" type="button" onclick="window.print()">
+                                            <span class="material-symbols-outlined text-body-md">print</span>
+                                            <span>Cetak Spec</span>
+                                        </button>
+                                        <button class="h-8 px-space-sm rounded-lg bg-canvas-subtle hover:bg-surface-variant text-text-secondary hover:text-text-primary font-label-sm text-label-sm transition-colors flex items-center gap-1 shadow-sm border border-border-subtle/40" title="Duplikat Menu" type="button" onclick="alert('Menu diduplikasi.')">
+                                            <span class="material-symbols-outlined text-body-md">content_copy</span>
+                                            <span>Duplikat</span>
+                                        </button>
+                                        <button class="h-8 px-space-md rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm hover:bg-sidebar-base transition-colors flex items-center gap-1 shadow-sm" type="button" onclick="alert('Edit formulir...')">
+                                            <span class="material-symbols-outlined text-body-md">edit</span>
+                                            <span>Edit Resep</span>
+                                        </button>
+                                        <button class="h-8 w-8 rounded-lg bg-status-danger-bg text-status-danger hover:bg-error-container transition-colors flex items-center justify-center shadow-sm" title="Nonaktifkan" type="button" onclick="alert('Menu dinonaktifkan.')">
+                                            <span class="material-symbols-outlined text-body-md">power_settings_new</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Spec Summary Pills Bar -->
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm p-space-md bg-canvas-subtle rounded-xl border border-border-subtle/50">
+                                    <div class="flex items-center gap-space-sm">
+                                        <div class="w-8 h-8 rounded-lg bg-card-surface flex items-center justify-center text-secondary shadow-sm">
+                                            <span class="material-symbols-outlined text-space-lg" id="inspGlassIcon">local_bar</span>
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <span class="font-label-sm text-label-sm text-text-muted">Glassware</span>
+                                            <span class="font-label-md text-label-md text-text-primary" id="inspGlassware">Highball Glass (350ml)</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-space-sm">
+                                        <div class="w-8 h-8 rounded-lg bg-card-surface flex items-center justify-center text-secondary shadow-sm">
+                                            <span class="material-symbols-outlined text-space-lg">cyclone</span>
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <span class="font-label-sm text-label-sm text-text-muted">Metode Pembuatan</span>
+                                            <span class="font-label-md text-label-md text-text-primary" id="inspMethod">Build &amp; Muddle</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-space-sm">
+                                        <div class="w-8 h-8 rounded-lg bg-card-surface flex items-center justify-center text-secondary shadow-sm">
+                                            <span class="material-symbols-outlined text-space-lg">eco</span>
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <span class="font-label-sm text-label-sm text-text-muted">Garnish Standar</span>
+                                            <span class="font-label-md text-label-md text-text-primary truncate" id="inspGarnish">Mint Sprig &amp; Lime Wheel</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Ingredients Table Breakdown -->
+                                <div class="flex flex-col gap-space-xs">
+                                    <div class="flex items-center justify-between px-space-xs">
+                                        <span class="font-label-sm text-label-sm text-text-muted uppercase tracking-wider">Komposisi Takaran &amp; Biaya Bahan</span>
+                                        <span class="font-body-sm text-body-sm text-text-secondary" id="inspIngCount">5 Komponen Aktif</span>
+                                    </div>
+                                    <div class="overflow-x-auto rounded-xl bg-canvas-subtle p-1 border border-border-subtle/50">
+                                        <table class="w-full text-left border-collapse">
+                                            <thead>
+                                                <tr class="font-label-sm text-label-sm text-text-muted uppercase">
+                                                    <th class="py-2.5 px-space-md">Item Bahan &amp; SKU</th>
+                                                    <th class="py-2.5 px-space-sm text-center">Takaran</th>
+                                                    <th class="py-2.5 px-space-sm text-right">Biaya/Unit</th>
+                                                    <th class="py-2.5 px-space-sm text-center">Poin</th>
+                                                    <th class="py-2.5 px-space-md text-right">Subtotal Modal</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="font-body-sm text-body-sm divide-y-0" id="inspTableBody">
+                                                <!-- Rum -->
+                                                <tr class="bg-card-surface hover:bg-canvas-subtle/80 transition-colors">
+                                                    <td class="py-2.5 px-space-md">
+                                                        <div class="flex items-center gap-space-xs">
+                                                            <span class="w-2 h-2 rounded-full bg-status-safe"></span>
+                                                            <div>
+                                                                <div class="font-label-md text-label-md text-text-primary">Rum (Bacardi Carta Blanca)</div>
+                                                                <div class="text-text-muted font-body-sm text-body-sm">SKU: SPIR-RUM-002 · 700 ml / btl</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="py-2.5 px-space-sm text-center font-tabular-data text-tabular-data font-semibold text-text-primary">45 ml</td>
+                                                    <td class="py-2.5 px-space-sm text-right font-tabular-data text-tabular-data text-text-secondary">Rp 600 <span class="text-text-muted text-label-sm">/ml</span></td>
+                                                    <td class="py-2.5 px-space-sm text-center">
+                                                        <span class="px-space-xs py-0.5 rounded bg-status-safe-bg text-secondary font-label-sm text-label-sm font-semibold">0.064 pt</span>
+                                                    </td>
+                                                    <td class="py-2.5 px-space-md text-right font-tabular-data text-tabular-data font-semibold text-text-primary">Rp 27.000</td>
+                                                </tr>
+                                                <!-- Fresh Lime Juice -->
+                                                <tr class="bg-card-surface hover:bg-canvas-subtle/80 transition-colors">
+                                                    <td class="py-2.5 px-space-md">
+                                                        <div class="flex items-center gap-space-xs">
+                                                            <span class="w-2 h-2 rounded-full bg-status-safe"></span>
+                                                            <div>
+                                                                <div class="font-label-md text-label-md text-text-primary">Fresh Lime Juice</div>
+                                                                <div class="text-text-muted font-body-sm text-body-sm">Prep Kitchen Batch Daily</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="py-2.5 px-space-sm text-center font-tabular-data text-tabular-data font-semibold text-text-primary">25 ml</td>
+                                                    <td class="py-2.5 px-space-sm text-right font-tabular-data text-tabular-data text-text-secondary">Rp 120 <span class="text-text-muted text-label-sm">/ml</span></td>
+                                                    <td class="py-2.5 px-space-sm text-center text-text-muted">-</td>
+                                                    <td class="py-2.5 px-space-md text-right font-tabular-data text-tabular-data font-semibold text-text-primary">Rp 3.000</td>
+                                                </tr>
+                                                <!-- Simple Syrup -->
+                                                <tr class="bg-card-surface hover:bg-canvas-subtle/80 transition-colors">
+                                                    <td class="py-2.5 px-space-md">
+                                                        <div class="flex items-center gap-space-xs">
+                                                            <span class="w-2 h-2 rounded-full bg-status-safe"></span>
+                                                            <div>
+                                                                <div class="font-label-md text-label-md text-text-primary">Simple Syrup (1:1 Cane Sugar)</div>
+                                                                <div class="text-text-muted font-body-sm text-body-sm">Bar Prep Storage #2</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="py-2.5 px-space-sm text-center font-tabular-data text-tabular-data font-semibold text-text-primary">20 ml</td>
+                                                    <td class="py-2.5 px-space-sm text-right font-tabular-data text-text-secondary">Rp 80 <span class="text-text-muted text-label-sm">/ml</span></td>
+                                                    <td class="py-2.5 px-space-sm text-center text-text-muted">-</td>
+                                                    <td class="py-2.5 px-space-md text-right font-tabular-data text-tabular-data font-semibold text-text-primary">Rp 1.600</td>
+                                                </tr>
+                                                <!-- Club Soda -->
+                                                <tr class="bg-card-surface hover:bg-canvas-subtle/80 transition-colors">
+                                                    <td class="py-2.5 px-space-md">
+                                                        <div class="flex items-center gap-space-xs">
+                                                            <span class="w-2 h-2 rounded-full bg-status-safe"></span>
+                                                            <div>
+                                                                <div class="font-label-md text-label-md text-text-primary">Club Soda (Canister Chilled)</div>
+                                                                <div class="text-text-muted font-body-sm text-body-sm">SKU: MIX-SOD-001</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="py-2.5 px-space-sm text-center font-tabular-data text-tabular-data font-semibold text-text-primary">90 ml</td>
+                                                    <td class="py-2.5 px-space-sm text-right font-tabular-data text-text-secondary">Rp 25 <span class="text-text-muted text-label-sm">/ml</span></td>
+                                                    <td class="py-2.5 px-space-sm text-center text-text-muted">-</td>
+                                                    <td class="py-2.5 px-space-md text-right font-tabular-data text-tabular-data font-semibold text-text-primary">Rp 2.250</td>
+                                                </tr>
+                                                <!-- Fresh Mint Leaves -->
+                                                <tr class="bg-card-surface hover:bg-canvas-subtle/80 transition-colors">
+                                                    <td class="py-2.5 px-space-md">
+                                                        <div class="flex items-center gap-space-xs">
+                                                            <span class="w-2 h-2 rounded-full bg-status-safe"></span>
+                                                            <div>
+                                                                <div class="font-label-md text-label-md text-text-primary">Fresh Mint Leaves</div>
+                                                                <div class="text-text-muted font-body-sm text-body-sm">Hydroponic Local Mint Box</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="py-2.5 px-space-sm text-center font-tabular-data text-tabular-data font-semibold text-text-primary">8 leaves</td>
+                                                    <td class="py-2.5 px-space-sm text-right font-tabular-data text-text-secondary">Rp 187,5 <span class="text-text-muted text-label-sm">/pcs</span></td>
+                                                    <td class="py-2.5 px-space-sm text-center text-text-muted">-</td>
+                                                    <td class="py-2.5 px-space-md text-right font-tabular-data text-tabular-data font-semibold text-text-primary">Rp 1.500</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Costing & Margin Engine Card -->
+                                <div class="p-space-lg rounded-xl bg-callout-warm-bg shadow-sm flex flex-col gap-space-md border border-callout-warm-border">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+                                        <div class="flex items-center gap-space-xs">
+                                            <span class="material-symbols-outlined text-secondary text-headline-md">analytics</span>
+                                            <h4 class="font-headline-md text-headline-md text-text-primary">Kalkulator Costing &amp; Margin Otomatis</h4>
+                                        </div>
+                                        <span class="px-space-xs py-0.5 rounded-full bg-status-safe-bg text-secondary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-body-sm">verified</span> Target Margin Aman
+                                        </span>
+                                    </div>
+
+                                    <!-- Financial Matrix Grid -->
+                                    <div class="grid grid-cols-2 md:grid-cols-4 gap-space-sm">
+                                        <div class="p-space-sm bg-card-surface rounded-lg shadow-sm border border-callout-warm-border/60">
+                                            <span class="font-label-sm text-label-sm text-text-muted">Total HPP / Serve</span>
+                                            <div class="font-metric-stat text-metric-stat text-status-danger mt-1" id="inspHpp">Rp 35.350</div>
+                                            <span class="font-body-sm text-body-sm text-text-secondary">Modal cairan + garnish</span>
+                                        </div>
+                                        <div class="p-space-sm bg-card-surface rounded-lg shadow-sm border border-callout-warm-border/60">
+                                            <span class="font-label-sm text-label-sm text-text-muted">Harga Jual Menu (POS)</span>
+                                            <div class="font-metric-stat text-metric-stat text-text-primary mt-1" id="inspPos">Rp 110.000</div>
+                                            <span class="font-body-sm text-body-sm text-text-muted">Net excluding service/tax</span>
+                                        </div>
+                                        <div class="p-space-sm bg-card-surface rounded-lg shadow-sm border border-callout-warm-border/60">
+                                            <span class="font-label-sm text-label-sm text-text-muted">Gross Profit (Laba Kotor)</span>
+                                            <div class="font-metric-stat text-metric-stat text-status-safe mt-1" id="inspProfit">Rp 74.650</div>
+                                            <span class="font-body-sm text-body-sm text-text-secondary" id="inspMargin">Margin: 67.9%</span>
+                                        </div>
+                                        <div class="p-space-sm bg-card-surface rounded-lg shadow-sm border border-callout-warm-border/60">
+                                            <span class="font-label-sm text-label-sm text-text-muted">Beverage Cost %</span>
+                                            <div class="font-metric-stat text-metric-stat text-secondary mt-1" id="inspBevCost">32.1%</div>
+                                            <span class="font-body-sm text-body-sm text-status-safe font-medium">Batas bar: 20% - 32%</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Beverage Cost Visual Target Bar -->
+                                    <div class="flex flex-col gap-1.5 pt-space-xs">
+                                        <div class="flex justify-between font-label-sm text-label-sm text-text-muted">
+                                            <span>Efisiensi Beverage Cost Target (Max 32.0%)</span>
+                                            <span class="text-text-primary font-semibold" id="inspEfficiency">32.1% (Threshold Optimal)</span>
+                                        </div>
+                                        <div class="w-full h-2.5 bg-canvas-subtle rounded-full overflow-hidden flex border border-border-subtle/40">
+                                            <div class="h-full bg-status-safe" style="width: 28%"></div>
+                                            <div class="h-full bg-status-warning" style="width: 4.1%"></div>
+                                            <div class="h-full bg-transparent" style="width: 67.9%"></div>
+                                        </div>
+                                        <div class="flex justify-between font-body-sm text-body-sm text-text-muted">
+                                            <span>0%</span>
+                                            <span class="text-status-safe font-medium">Ideal Range: 20% - 28%</span>
+                                            <span>Warning &gt; 35%</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Stock Automation Dispatch Notice -->
+                                    <div class="p-space-sm bg-card-surface rounded-lg flex items-start gap-space-sm border border-callout-warm-border/60">
+                                        <span class="material-symbols-outlined text-secondary text-headline-md shrink-0 mt-0.5">auto_mode</span>
+                                        <div class="flex-1 text-text-secondary font-body-sm text-body-sm">
+                                            <span class="font-label-md text-label-md text-text-primary">Pengurangan Stok Otomatis Terhubung POS:</span>
+                                            <p class="mt-0.5" id="inspNotice">Setiap 1 pesanan Mojito selesai di POS Kasir Bar, sistem otomatis memotong <strong class="text-text-primary">45 ml Rum Bacardi</strong> dari stok fisik <span class="text-secondary font-semibold">"Bar Speed Rail"</span> dan memperbarui saldo botol cellar secara instan.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Conversion & Point Formula Card -->
+                                <div class="p-space-md rounded-xl bg-canvas-subtle flex flex-col sm:flex-row items-center justify-between gap-space-md border border-border-subtle/50">
+                                    <div class="flex items-center gap-space-md">
+                                        <div class="w-10 h-10 rounded-xl bg-card-surface text-secondary flex items-center justify-center shadow-sm shrink-0 border border-border-subtle/40">
+                                            <span class="material-symbols-outlined">calculate</span>
+                                        </div>
+                                        <div>
+                                            <div class="font-label-md text-label-md text-text-primary">Kalkulasi Konversi Poin Spirit</div>
+                                            <div class="font-body-sm text-body-sm text-text-muted" id="inspPointNotice">1 Botol Rum 700 ml = 10 Poin Standar WMS | 45 ml = 0.64 Poin Konsumsi</div>
+                                        </div>
+                                    </div>
+                                    <button class="h-8 px-space-md rounded-lg bg-card-surface hover:bg-canvas-bg text-text-secondary hover:text-text-primary text-label-sm font-label-sm transition-colors shadow-sm whitespace-nowrap border border-border-subtle/50 cursor-pointer" type="button" onclick="alert('Pola rumus takaran spirit diselaraskan dengan standar 700ml = 10 Poin.')">
+                                        Sesuaikan Rumus Poin
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- SCRIPT FOR CARD SWITCHING & SEARCH -->
+    <script>
+        const recipeDatabase = {
+            'mojito': {
+                id_code: 'RCP-CL-001',
+                name: 'Mojito',
+                category: 'Classic',
+                glassware: 'Highball Glass (350ml)',
+                glassIcon: 'local_bar',
+                method: 'Build & Muddle',
+                garnish: 'Mint Sprig & Lime Wheel',
+                hpp: 'Rp 35.350',
+                pos: 'Rp 110.000',
+                profit: 'Rp 74.650',
+                margin: 'Margin: 67.9%',
+                bevCost: '32.1%',
+                efficiency: '32.1% (Threshold Optimal)',
+                notice: 'Setiap 1 pesanan Mojito selesai di POS Kasir Bar, sistem otomatis memotong 45 ml Rum Bacardi dari stok fisik "Bar Speed Rail" dan memperbarui saldo botol cellar secara instan.',
+                pointNotice: '1 Botol Rum 700 ml = 1 Poin Standar WMS | 45 ml = 0.064 Poin Konsumsi',
+                ingredients: [
+                    { name: 'Rum (Bacardi Carta Blanca)', sku: 'SKU: SPIR-RUM-002 · 700 ml / btl', measure: '45 ml', unit: 'Rp 600 /ml', point: '0.064 pt', subtotal: 'Rp 27.000' },
+                    { name: 'Fresh Lime Juice', sku: 'Prep Kitchen Batch Daily', measure: '25 ml', unit: 'Rp 120 /ml', point: '-', subtotal: 'Rp 3.000' },
+                    { name: 'Simple Syrup (1:1 Cane Sugar)', sku: 'Bar Prep Storage #2', measure: '20 ml', unit: 'Rp 80 /ml', point: '-', subtotal: 'Rp 1.600' },
+                    { name: 'Club Soda (Canister Chilled)', sku: 'SKU: MIX-SOD-001', measure: '90 ml', unit: 'Rp 25 /ml', point: '-', subtotal: 'Rp 2.250' },
+                    { name: 'Fresh Mint Leaves', sku: 'Hydroponic Local Mint Box', measure: '8 leaves', unit: 'Rp 187,5 /pcs', point: '-', subtotal: 'Rp 1.500' }
+                ]
+            },
+            'margarita': {
+                id_code: 'RCP-CL-002',
+                name: 'Margarita',
+                category: 'Classic',
+                glassware: 'Coupe Rim Glass (220ml)',
+                glassIcon: 'wine_bar',
+                method: 'Shake & Double Strain',
+                garnish: 'Salt Rim & Dehydrated Lime',
+                hpp: 'Rp 28.650',
+                pos: 'Rp 115.000',
+                profit: 'Rp 86.350',
+                margin: 'Margin: 75.1%',
+                bevCost: '24.9%',
+                efficiency: '24.9% (Ideal Cost)',
+                notice: 'Setiap 1 pesanan Margarita memotong 50 ml Tequila Jose Cuervo dan 25 ml Cointreau dari Bar Speed Rail.',
+                pointNotice: '1 Botol Tequila 700 ml = 1 Poin WMS | 50 ml = 0.071 Poin Konsumsi',
+                ingredients: [
+                    { name: 'Tequila (Jose Cuervo Especial)', sku: 'SKU: TEQ-JSC-04 · 700 ml / btl', measure: '50 ml', unit: 'Rp 742,8 /ml', point: '0.071 pt', subtotal: 'Rp 37.140' },
+                    { name: 'Triple Sec (Cointreau)', sku: 'SKU: LIQ-CTR-06 · 700 ml / btl', measure: '25 ml', unit: 'Rp 871,4 /ml', point: '0.036 pt', subtotal: 'Rp 21.785' },
+                    { name: 'Fresh Lime Juice', sku: 'Prep Kitchen Fresh Daily', measure: '25 ml', unit: 'Rp 120 /ml', point: '-', subtotal: 'Rp 3.000' },
+                    { name: 'Agave Nectar Syrup', sku: 'Organic Blue Agave', measure: '10 ml', unit: 'Rp 150 /ml', point: '-', subtotal: 'Rp 1.500' }
+                ]
+            },
+            'negroni': {
+                id_code: 'RCP-CL-003',
+                name: 'Negroni',
+                category: 'Classic',
+                glassware: 'Heavy Rocks Glass (300ml)',
+                glassIcon: 'glass_cup',
+                method: 'Stir & Strain over Clear Ice',
+                garnish: 'Flamed Orange Twist',
+                hpp: 'Rp 32.250',
+                pos: 'Rp 125.000',
+                profit: 'Rp 92.750',
+                margin: 'Margin: 74.2%',
+                bevCost: '25.8%',
+                efficiency: '25.8% (Ideal Cost)',
+                notice: 'Setiap 1 pesanan Negroni memotong 30 ml Bombay Gin, 30 ml Campari, dan 30 ml Sweet Vermouth dari cellar.',
+                pointNotice: '1 Botol Gin 700 ml = 1 Poin WMS | 30 ml = 0.043 Poin Konsumsi',
+                ingredients: [
+                    { name: 'London Dry Gin (Bombay Sapphire)', sku: 'SKU: GIN-BMB-02 · 700 ml / btl', measure: '30 ml', unit: 'Rp 828,5 /ml', point: '0.043 pt', subtotal: 'Rp 24.855' },
+                    { name: 'Campari Bitter Liqueur', sku: 'SKU: BIT-CMP-01 · 700 ml / btl', measure: '30 ml', unit: 'Rp 650 /ml', point: '0.043 pt', subtotal: 'Rp 19.500' },
+                    { name: 'Sweet Red Vermouth (Martini Rosso)', sku: 'SKU: VER-ROS-01 · 750 ml / btl', measure: '30 ml', unit: 'Rp 450 /ml', point: '0.040 pt', subtotal: 'Rp 13.500' }
+                ]
+            },
+            'long-island': {
+                id_code: 'RCP-SG-004',
+                name: 'Long Island Iced Tea',
+                category: 'Signature High',
+                glassware: 'Tall Collins Glass (400ml)',
+                glassIcon: 'local_bar',
+                method: 'Build over Ice & Top with Cola',
+                garnish: 'Lemon Wheel & Fresh Mint',
+                hpp: 'Rp 35.700',
+                pos: 'Rp 140.000',
+                profit: 'Rp 104.300',
+                margin: 'Margin: 74.5%',
+                bevCost: '25.5%',
+                efficiency: '25.5% (Ideal Cost)',
+                notice: 'Setiap 1 pesanan Long Island memotong masing-masing 15 ml dari 5 botol spirit (Vodka, Gin, Rum, Tequila, Triple Sec).',
+                pointNotice: 'Total 75 ml campuran spirit = 0.107 Poin Konsumsi per porsi | Standar: 1 Botol 700 ml = 1 Poin',
+                ingredients: [
+                    { name: 'Absolut Vodka 700ml', sku: 'SKU: VDK-ABS-01', measure: '15 ml', unit: 'Rp 642,8 /ml', point: '0.021 pt', subtotal: 'Rp 9.642' },
+                    { name: 'Bacardi Carta Blanca Rum', sku: 'SKU: RUM-BCD-03', measure: '15 ml', unit: 'Rp 600 /ml', point: '0.021 pt', subtotal: 'Rp 9.000' },
+                    { name: 'Bombay Sapphire Gin', sku: 'SKU: GIN-BMB-02', measure: '15 ml', unit: 'Rp 828,5 /ml', point: '0.021 pt', subtotal: 'Rp 12.427' },
+                    { name: 'Jose Cuervo Especial Tequila', sku: 'SKU: TEQ-JSC-04', measure: '15 ml', unit: 'Rp 742,8 /ml', point: '0.021 pt', subtotal: 'Rp 11.142' },
+                    { name: 'Cointreau Triple Sec', sku: 'SKU: LIQ-CTR-06', measure: '15 ml', unit: 'Rp 871,4 /ml', point: '0.021 pt', subtotal: 'Rp 13.071' }
+                ]
+            },
+            'espresso-martini': {
+                id_code: 'RCP-SG-005',
+                name: 'Espresso Martini',
+                category: 'Signature',
+                glassware: 'Chilled Martini Stemware (200ml)',
+                glassIcon: 'wine_bar',
+                method: 'Hard Shake & Double Strain',
+                garnish: '3 Roasted Arabica Beans',
+                hpp: 'Rp 26.500',
+                pos: 'Rp 120.000',
+                profit: 'Rp 93.500',
+                margin: 'Margin: 77.9%',
+                bevCost: '22.1%',
+                efficiency: '22.1% (Ideal Cost)',
+                notice: 'Setiap 1 pesanan Espresso Martini memotong 50 ml Absolut Vodka dan 20 ml Kahlua Coffee Liqueur dari Back Bar.',
+                pointNotice: '1 Botol Vodka 700 ml = 1 Poin | 50 ml = 0.071 Poin Konsumsi',
+                ingredients: [
+                    { name: 'Absolut Vodka 700ml', sku: 'SKU: VDK-ABS-01 · 700 ml / btl', measure: '50 ml', unit: 'Rp 642,8 /ml', point: '0.071 pt', subtotal: 'Rp 32.140' },
+                    { name: 'Kahlua Coffee Liqueur', sku: 'SKU: LIQ-KHL-01 · 700 ml / btl', measure: '20 ml', unit: 'Rp 620 /ml', point: '0.029 pt', subtotal: 'Rp 12.400' },
+                    { name: 'Fresh Espresso Coffee Shot', sku: 'Barista Machine Single Shot', measure: '30 ml', unit: 'Rp 150 /ml', point: '-', subtotal: 'Rp 4.500' }
+                ]
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.recipe-card');
+            const searchInput = document.getElementById('recipeSearchInput');
+            const filterBtns = document.querySelectorAll('.cat-filter-btn');
+
+            function renderRecipe(key) {
+                const item = recipeDatabase[key];
+                if (!item) return;
+
+                document.getElementById('inspCode').textContent = 'ID: ' + item.id_code;
+                document.getElementById('inspTitle').innerHTML = `${item.name} <span class="text-text-muted font-headline-lg text-headline-lg font-normal">(${item.category} Cocktail)</span>`;
+                document.getElementById('inspGlassIcon').textContent = item.glassIcon;
+                document.getElementById('inspGlassware').textContent = item.glassware;
+                document.getElementById('inspMethod').textContent = item.method;
+                document.getElementById('inspGarnish').textContent = item.garnish;
+                document.getElementById('inspIngCount').textContent = `${item.ingredients.length} Komponen Aktif`;
+                document.getElementById('inspHpp').textContent = item.hpp;
+                document.getElementById('inspPos').textContent = item.pos;
+                document.getElementById('inspProfit').textContent = item.profit;
+                document.getElementById('inspMargin').textContent = item.margin;
+                document.getElementById('inspBevCost').textContent = item.bevCost;
+                document.getElementById('inspEfficiency').textContent = item.efficiency;
+                document.getElementById('inspNotice').textContent = item.notice;
+                document.getElementById('inspPointNotice').textContent = item.pointNotice;
+
+                let tableHtml = '';
+                item.ingredients.forEach(ing => {
+                    const pointBadge = ing.point !== '-' ? `<span class="px-space-xs py-0.5 rounded bg-status-safe-bg text-secondary font-label-sm text-label-sm font-semibold">${ing.point}</span>` : '<span class="text-text-muted">-</span>';
+                    tableHtml += `
+                        <tr class="bg-card-surface hover:bg-canvas-subtle/80 transition-colors">
+                            <td class="py-2.5 px-space-md">
+                                <div class="flex items-center gap-space-xs">
+                                    <span class="w-2 h-2 rounded-full bg-status-safe"></span>
+                                    <div>
+                                        <div class="font-label-md text-label-md text-text-primary">${ing.name}</div>
+                                        <div class="text-text-muted font-body-sm text-body-sm">${ing.sku}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-2.5 px-space-sm text-center font-tabular-data text-tabular-data font-semibold text-text-primary">${ing.measure}</td>
+                            <td class="py-2.5 px-space-sm text-right font-tabular-data text-tabular-data text-text-secondary">${ing.unit}</td>
+                            <td class="py-2.5 px-space-sm text-center">${pointBadge}</td>
+                            <td class="py-2.5 px-space-md text-right font-tabular-data text-tabular-data font-semibold text-text-primary">${ing.subtotal}</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('inspTableBody').innerHTML = tableHtml;
+            }
+
+            cards.forEach(card => {
+                card.addEventListener('click', () => {
+                    cards.forEach(c => {
+                        c.classList.remove('bg-canvas-subtle', 'shadow-md', 'border-l-4', 'border-primary-container');
+                        c.classList.add('bg-card-surface', 'shadow-sm', 'border', 'border-border-subtle/60');
+                    });
+                    card.classList.remove('bg-card-surface', 'shadow-sm', 'border-border-subtle/60');
+                    card.classList.add('bg-canvas-subtle', 'shadow-md', 'border-l-4', 'border-primary-container');
+
+                    const recipeKey = card.getAttribute('data-recipe-id');
+                    renderRecipe(recipeKey);
+                });
+            });
+
+            // Search filter
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const q = e.target.value.toLowerCase().trim();
+                    cards.forEach(card => {
+                        const title = card.querySelector('h3').textContent.toLowerCase();
+                        card.style.display = title.includes(q) ? 'block' : 'none';
+                    });
+                });
+            }
+
+            // Category filter
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => {
+                        b.classList.remove('bg-primary-container', 'text-on-primary', 'shadow-sm');
+                        b.classList.add('text-text-secondary');
+                    });
+                    btn.classList.add('bg-primary-container', 'text-on-primary', 'shadow-sm');
+                    btn.classList.remove('text-text-secondary');
+
+                    const filter = btn.getAttribute('data-filter');
+                    cards.forEach(card => {
+                        const cat = card.getAttribute('data-cat') || '';
+                        if (filter === 'all') {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = cat.includes(filter) ? 'block' : 'none';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
