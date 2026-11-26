@@ -35,6 +35,7 @@
 
         <form action="/barang" method="POST" class="p-space-lg space-y-space-lg">
             @csrf
+            <input type="hidden" name="satuan" value="Botol">
 
             <!-- Main Info -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">

@@ -39,6 +39,7 @@
         <form action="/barang/{{ $barang->id }}" method="POST" class="p-space-lg space-y-space-lg">
             @csrf
             @method('PUT')
+            <input type="hidden" name="satuan" value="{{ old('satuan', $barang->satuan ?? 'Botol') }}">
 
             <!-- Main Info -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">

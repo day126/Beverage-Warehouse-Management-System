@@ -110,7 +110,7 @@ class BarangController extends Controller
         }
 
         $data['kode_barang'] = $data['kode_barang'] ?: $this->generateCode($data['kategori'], $data['nama_barang']);
-        $data['satuan'] = $data['satuan'] ?: 'Botol';
+        $data['satuan'] = ($data['satuan'] ?? null) ?: 'Botol';
         $data['stok'] = 0;
 
         Barang::create($data);
@@ -133,7 +133,7 @@ class BarangController extends Controller
             'kode_barang' => ['required', 'string', 'max:255', Rule::unique('barangs', 'kode_barang')->ignore($barang->id)],
             'nama_barang' => ['required', 'string', 'max:255'],
             'kategori' => ['required', 'string', 'max:255'],
-            'satuan' => ['required', 'string', 'max:50'],
+            'satuan' => ['nullable', 'string', 'max:50'],
             'stok_minimum' => ['required', 'integer', 'min:0'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'keterangan' => ['nullable', 'string', 'max:5000'],
@@ -141,6 +141,8 @@ class BarangController extends Controller
             'hpp' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'supplier' => ['nullable', 'string', 'max:255'],
         ]);
+
+        $data['satuan'] = ($data['satuan'] ?? null) ?: 'Botol';
 
         if (! $this->extendedInventorySchemaReady()) {
             return back()->withInput()->withErrors([
