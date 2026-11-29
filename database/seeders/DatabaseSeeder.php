@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
 
         if (empty($initialPassword) || strlen($initialPassword) < 12) {
             throw new \RuntimeException(
-                'ADMIN_INITIAL_PASSWORD wajib di-set (min 12 karakter) sebelum seeding. ' .
+                'ADMIN_INITIAL_PASSWORD wajib di-set (min 12 karakter) sebelum seeding. '.
                 'Jangan gunakan password default. Set di .env: ADMIN_INITIAL_PASSWORD=...'
             );
         }
@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Admin WMS',
                 'password' => Hash::make($initialPassword),
+                'role' => User::ROLE_ADMIN,
             ]
         );
     }
