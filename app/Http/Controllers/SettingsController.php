@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\InventoryIdempotencyKey;
+use App\Models\PointRule;
 use App\Models\StockOpname;
 use App\Models\User;
 use App\Models\WarehouseSetting;
@@ -26,6 +27,7 @@ class SettingsController extends Controller
             'settingsAvailable' => Schema::hasTable('warehouse_settings'),
             'isAdmin' => $isAdmin,
             'users' => $users,
+            'pointRules' => PointRule::query()->orderBy('volume_ml')->get(),
         ]);
     }
 

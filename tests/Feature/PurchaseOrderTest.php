@@ -54,7 +54,7 @@ class PurchaseOrderTest extends TestCase
             'jumlah_pesan' => 3,
             'satuan' => 'Botol',
             'supplier' => 'Supplier A',
-            'status' => 'rencana',
+            'status' => 'draft',
         ]);
     }
 }

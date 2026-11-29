@@ -7,6 +7,8 @@
     $warehouseSetting = \App\Models\WarehouseSetting::current();
     $locations = (array) ($warehouseSetting->locations ?: \App\Models\WarehouseSetting::defaults()['locations']);
     $mlPerPoint = (int) ($warehouseSetting->milliliters_per_point ?: 70);
+    $pointRules = \App\Models\PointRule::query()->orderBy('volume_ml')->get(['volume_ml', 'points']);
+    $points700 = (float) (\App\Models\PointRule::query()->where('volume_ml', 700)->value('points') ?? (700 / max(1, $mlPerPoint)));
 @endphp
 <div class="w-full px-4 md:px-6 py-6 md:py-8">
     <div class="flex flex-col w-full">
@@ -95,7 +97,7 @@
             <div class="flex items-center gap-3 self-start md:self-auto">
                 <div class="hidden lg:flex items-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm text-slate-600 shadow-sm">
                     <span class="material-symbols-outlined text-base text-emerald-700">calculate</span>
-                    <span>Standard Cellar: <span class="font-semibold text-slate-900">700ml = 10 Pts</span></span>
+                    <span>Aturan 700ml: <span class="font-semibold text-slate-900">{{ number_format($points700, 1, ',', '.') }} Poin</span></span>
                 </div>
                 <button 
                     class="wms-primary-btn" 
@@ -178,14 +180,14 @@
                         <span class="material-symbols-outlined text-body-md text-secondary">file_download</span>
                         Excel / CSV
                     </button>
-                    <button 
-                        onclick="window.print()"
+                    <a
+                        href="{{ route('laporan.pdf.stok') }}"
+                        target="_blank"
                         class="wms-secondary-btn"
-                        type="button"
                     >
                         <span class="material-symbols-outlined text-body-md text-text-muted">print</span>
                         Cetak PDF
-                    </button>
+                    </a>
                     <a 
                         href="/"
                         class="w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-600 flex items-center justify-center hover:border-slate-300 hover:bg-slate-50 shadow-sm"
@@ -405,7 +407,7 @@
                     </div>
                     <div class="bg-card-surface/70 rounded-lg p-space-xs border border-callout-warm-border/50">
                         <span class="font-body-sm text-body-sm text-text-muted block">1 Botol (700ml)</span>
-                        <span class="font-label-md text-label-md text-text-primary">10.0 Poin</span>
+                        <span class="font-label-md text-label-md text-text-primary">{{ number_format($points700, 1, ',', '.') }} Poin</span>
                     </div>
                 </div>
             </div>
@@ -476,9 +478,6 @@
     <a id="contextEditLink" class="flex items-center gap-2 px-3 py-2 hover:bg-canvas-bg text-text-primary transition-colors" href="#">
         <span class="material-symbols-outlined text-body-lg text-secondary">edit_note</span> Edit Minuman
     </a>
-    <span class="flex items-center gap-2 px-3 py-2 text-slate-400 cursor-not-allowed" aria-disabled="true" title="Transfer lokasi belum tersedia">
-        <span class="material-symbols-outlined text-body-lg">swap_horiz</span> Transfer Lokasi (belum tersedia)
-    </span>
     <a class="flex items-center gap-2 px-3 py-2 hover:bg-canvas-bg text-text-primary transition-colors" href="/transaksi">
         <span class="material-symbols-outlined text-body-lg text-text-secondary">receipt_long</span> Kartu Riwayat Stok
     </a>
@@ -578,7 +577,7 @@
                             id="calculatedPointsInput" 
                             readonly 
                             type="text" 
-                            value="10.0 Poin"
+                            value="{{ number_format($points700, 1, ',', '.') }} Poin"
                         />
                         <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-body-sm text-secondary">lock</span>
                     </div>
@@ -657,7 +656,7 @@
             <div class="p-3 rounded-lg bg-canvas-subtle flex items-start gap-2 border border-border-subtle/50">
                 <span class="material-symbols-outlined text-body-md text-secondary shrink-0 mt-0.5">info</span>
                 <span class="font-body-sm text-body-sm text-text-secondary leading-snug">
-                    Penambahan botol baru akan otomatis meregistrasikan <strong>700 ml</strong> dan <strong>10 Poin</strong> ke ledger inventaris setelah disetujui.
+                    Penambahan botol baru akan otomatis meregistrasikan <strong>700 ml</strong> dan <strong>{{ number_format($points700, 1, ',', '.') }} Poin</strong> ke ledger inventaris setelah disetujui.
                 </span>
             </div>
         </div>
@@ -778,8 +777,10 @@
         function updateCalculations() {
             const vol = parseInt(volumeSelect ? volumeSelect.value : 700, 10);
             const mlPerPoint = {{ $mlPerPoint }};
+            const pointRules = @json($pointRules->pluck('points', 'volume_ml'));
             if (pointsInput) {
-                pointsInput.value = (vol / mlPerPoint).toFixed(1) + ' Poin';
+                const rulePoints = pointRules[String(vol)];
+                pointsInput.value = (rulePoints !== undefined ? Number(rulePoints) : vol / mlPerPoint).toFixed(1) + ' Poin';
             }
 
             if (hppInput && costPerMlInput) {

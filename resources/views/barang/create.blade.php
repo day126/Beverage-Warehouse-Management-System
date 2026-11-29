@@ -7,6 +7,7 @@
     $warehouseSetting = \App\Models\WarehouseSetting::current();
     $locations = (array) ($warehouseSetting->locations ?: \App\Models\WarehouseSetting::defaults()['locations']);
     $mlPerPoint = (int) ($warehouseSetting->milliliters_per_point ?: 70);
+    $pointRules = \App\Models\PointRule::query()->orderBy('volume_ml')->get(['volume_ml', 'points']);
 @endphp
 <div class="w-full max-w-4xl mx-auto px-margin py-margin">
     <!-- Header -->
@@ -237,8 +238,10 @@
         function updateCalc() {
             const vol = parseInt(volSelect ? volSelect.value : 700, 10);
             const mlPerPoint = {{ $mlPerPoint }};
+            const pointRules = @json($pointRules->pluck('points', 'volume_ml'));
             if (ptsInput) {
-                ptsInput.value = (vol / mlPerPoint).toFixed(1) + ' Poin';
+                const rulePoints = pointRules[String(vol)];
+                ptsInput.value = (rulePoints !== undefined ? Number(rulePoints) : vol / mlPerPoint).toFixed(1) + ' Poin';
             }
 
             if (hppInp && costPerMlInp) {

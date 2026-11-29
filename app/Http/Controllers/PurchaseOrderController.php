@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
+use App\Models\TransaksiStok;
 use App\Support\CsvSanitizer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PurchaseOrderController extends Controller
 {
@@ -57,11 +60,64 @@ class PurchaseOrderController extends Controller
             'supplier_id' => $supplier?->id,
             'supplier' => $supplier?->name,
             'catatan' => $data['catatan'] ?? null,
-            'status' => 'rencana',
+            'status' => 'draft',
         ]);
 
         return redirect('/monitoring-stok')
             ->with('success', 'Rencana pesanan berhasil disimpan.');
+    }
+
+    public function approve(int $id)
+    {
+        return DB::transaction(function () use ($id) {
+            $purchaseOrder = PurchaseOrder::query()->lockForUpdate()->findOrFail($id);
+
+            if ($purchaseOrder->status !== 'draft') {
+                return redirect('/monitoring-stok')->with('error', 'Purchase Order sudah diproses.');
+            }
+
+            $purchaseOrder->update([
+                'status' => 'approved',
+                'approved_by' => auth()->id(),
+            ]);
+
+            return redirect('/monitoring-stok')->with('success', 'Purchase Order berhasil disetujui.');
+        });
+    }
+
+    public function receive(int $id)
+    {
+        return DB::transaction(function () use ($id) {
+            $purchaseOrder = PurchaseOrder::query()->lockForUpdate()->findOrFail($id);
+
+            if ($purchaseOrder->status !== 'approved') {
+                return redirect('/monitoring-stok')->with('error', 'Purchase Order harus disetujui sebelum diterima.');
+            }
+
+            $barang = Barang::query()->lockForUpdate()->findOrFail($purchaseOrder->barang_id);
+            if ($purchaseOrder->jumlah_pesan > 2147483647 - $barang->stok) {
+                throw ValidationException::withMessages([
+                    'jumlah_pesan' => 'Penerimaan melebihi kapasitas stok barang.',
+                ]);
+            }
+
+            $barang->increment('stok', $purchaseOrder->jumlah_pesan);
+
+            TransaksiStok::create([
+                'barang_id' => $barang->id,
+                'user_id' => auth()->id(),
+                'jenis' => 'masuk',
+                'jumlah' => $purchaseOrder->jumlah_pesan,
+                'tanggal' => now()->toDateString(),
+                'referensi' => 'PO-'.$purchaseOrder->id,
+                'keterangan' => 'Penerimaan Purchase Order '.$purchaseOrder->id,
+                'supplier_id' => $purchaseOrder->supplier_id,
+            ]);
+
+            $purchaseOrder->update(['status' => 'received']);
+
+            return redirect('/monitoring-stok')->with('success', 'Purchase Order diterima dan stok barang telah bertambah.');
+        });
     }
 
     /**

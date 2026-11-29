@@ -57,6 +57,22 @@ class LaporanTest extends TestCase
             ->assertSessionHasErrors('bulan');
     }
 
+    public function test_pdf_stok_can_be_downloaded(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/laporan/pdf/stok')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_pdf_transaksi_can_be_downloaded(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/laporan/pdf/transaksi?bulan=11&tahun=2026')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+
     private function createBarang(): Barang
     {
         return Barang::create([

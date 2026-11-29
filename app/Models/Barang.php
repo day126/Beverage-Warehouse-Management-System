@@ -85,6 +85,14 @@ class Barang extends Model
      */
     public function getPoinAttribute(): float
     {
+        $pointRule = PointRule::query()
+            ->where('volume_ml', $this->ukuran_ml)
+            ->value('points');
+
+        if ($pointRule !== null) {
+            return (float) $pointRule;
+        }
+
         $mlPerPoint = (int) (WarehouseSetting::current()->milliliters_per_point ?? 70);
         $mlPerPoint = $mlPerPoint > 0 ? $mlPerPoint : 70;
 
@@ -106,6 +114,14 @@ class Barang extends Model
      */
     public function getSaldoPoinAttribute(): float
     {
+        $pointRule = PointRule::query()
+            ->where('volume_ml', $this->ukuran_ml)
+            ->value('points');
+
+        if ($pointRule !== null) {
+            return round((float) $pointRule * ($this->stok ?? 0), 2);
+        }
+
         $mlPerPoint = (int) (WarehouseSetting::current()->milliliters_per_point ?? 70);
         $mlPerPoint = $mlPerPoint > 0 ? $mlPerPoint : 70;
 

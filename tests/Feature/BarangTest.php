@@ -39,7 +39,7 @@ class BarangTest extends TestCase
 
     public function test_barang_create_rejects_missing_required_data(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->admin()->create())
             ->from('/barang/create')
             ->post('/barang', [])
             ->assertRedirect('/barang/create')
@@ -50,7 +50,7 @@ class BarangTest extends TestCase
 
     public function test_barang_writes_explain_when_the_pending_inventory_migration_is_missing(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $barang = $this->createBarang('GIN-LEGACY', 'Legacy Gin', 'Spirits');
 
         Schema::table('barangs', function (Blueprint $table) {
@@ -85,7 +85,7 @@ class BarangTest extends TestCase
 
     public function test_barang_search_and_category_filter_use_database_records(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $gin = $this->createBarang('GIN-01', 'House Gin', 'Spirits', 5);
         $this->createBarang('WINE-01', 'House Wine', 'Wine', 5);
 
@@ -119,7 +119,7 @@ class BarangTest extends TestCase
 
     public function test_barang_update_changes_metadata_without_bypassing_stock_history(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $barang = $this->createBarang('GIN-EDIT', 'Old Name', 'Spirits', 8);
 
         $this->actingAs($user)->put("/barang/{$barang->id}", [

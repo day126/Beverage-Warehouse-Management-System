@@ -139,6 +139,7 @@
                             <th class="py-3 px-3">Minuman Dipesan</th>
                             <th class="py-3 px-3 text-right">Jumlah</th>
                             <th class="py-3 px-3 text-center">Status</th>
+                            <th class="py-3 px-3 text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="font-body-md text-body-md divide-y divide-border-subtle/40 text-text-primary">
@@ -154,10 +155,29 @@
                                         {{ ucfirst($po->status) }}
                                     </span>
                                 </td>
+                                <td class="py-3 px-3 text-center">
+                                    @can('approve-po')
+                                        @if($po->status === 'draft')
+                                            <form action="{{ route('purchase-orders.approve', $po->id) }}" method="POST" class="inline">
+                                                @csrf
+                                                <button type="submit" class="rounded-lg bg-emerald-800 px-3 py-1.5 text-sm font-semibold text-white">Approve</button>
+                                            </form>
+                                        @elseif($po->status === 'approved')
+                                            <form action="{{ route('purchase-orders.receive', $po->id) }}" method="POST" class="inline">
+                                                @csrf
+                                                <button type="submit" class="rounded-lg border border-secondary px-3 py-1.5 text-sm font-semibold text-secondary">Terima Barang</button>
+                                            </form>
+                                        @else
+                                            <span class="text-sm text-text-muted">Selesai</span>
+                                        @endif
+                                    @else
+                                        <span class="text-sm text-text-muted">—</span>
+                                    @endcan
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-text-muted">Belum ada purchase order.</td>
+                                <td colspan="7" class="py-8 text-center text-text-muted">Belum ada purchase order.</td>
                             </tr>
                         @endforelse
                     </tbody>

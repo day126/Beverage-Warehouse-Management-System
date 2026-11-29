@@ -71,7 +71,7 @@ class WarehouseSettingIntegrationTest extends TestCase
         ]);
         WarehouseSetting::clearCache();
 
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $response = $this->actingAs($user)->get('/barang/create');
 
         $response->assertOk();

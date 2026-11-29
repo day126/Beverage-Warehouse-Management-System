@@ -6,6 +6,7 @@ use App\Models\Barang;
 use App\Models\Supplier;
 use App\Models\TransaksiStok;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,7 +17,7 @@ class AuditFixesTest extends TestCase
     /** F-02: edit barang TANPA mengirim 'satuan' tetap berhasil (fallback 'Botol') */
     public function test_edit_barang_tanpa_satuan_tetap_berhasil(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $barang = Barang::create([
             'kode_barang' => 'GIN-AUDIT',
             'nama_barang' => 'Audit Gin',
@@ -97,7 +98,7 @@ class AuditFixesTest extends TestCase
             'referensi' => 'PO-AUDIT-002',
         ]);
 
-        $this->actingAs($user)->get('/laporan/transaksi?bulan=' . now()->month)
+        $this->actingAs($user)->get('/laporan/transaksi?bulan='.now()->month)
             ->assertOk()
             ->assertSee('PT Laporan Supplier');
     }
@@ -112,7 +113,7 @@ class AuditFixesTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('ADMIN_INITIAL_PASSWORD');
 
-        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
     }
 
     /** S-01: seeder menolak password < 12 karakter */
@@ -123,6 +124,6 @@ class AuditFixesTest extends TestCase
 
         $this->expectException(\RuntimeException::class);
 
-        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
     }
 }

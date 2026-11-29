@@ -20,10 +20,10 @@
                     <span class="material-symbols-outlined text-body-md text-secondary">file_download</span>
                     Unduh CSV
                 </a>
-                <button onclick="window.print()" class="inline-flex items-center gap-space-xs px-4 py-2 rounded-lg bg-canvas-subtle hover:bg-canvas-bg text-text-secondary font-label-md text-label-md transition-colors border border-border-subtle/50 cursor-pointer">
+                <a href="{{ route('laporan.pdf.transaksi', ['bulan' => request('bulan'), 'tahun' => request('tahun'), 'jenis' => request('jenis')]) }}" target="_blank" class="inline-flex items-center gap-space-xs px-4 py-2 rounded-lg bg-canvas-subtle hover:bg-canvas-bg text-text-secondary font-label-md text-label-md transition-colors border border-border-subtle/50 cursor-pointer">
                     <span class="material-symbols-outlined text-body-md">print</span>
                     Cetak PDF
-                </button>
+                </a>
             </div>
         </div>
 

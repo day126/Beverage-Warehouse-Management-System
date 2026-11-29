@@ -32,6 +32,9 @@
                 <a href="#profil-gudang" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Profil gudang</a>
                 <a href="#operasional" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Parameter operasional</a>
             @endcan
+            @can('manage-point-rules')
+                <a href="#aturan-poin" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Aturan konversi poin</a>
+            @endcan
             <a href="#akun" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Akun saya</a>
             @can('manage-users')
                 <a href="#pengguna" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:block">Pengguna</a>
@@ -121,6 +124,53 @@
                 </form>
             </section>
             @endcan
+            @endcan
+
+            @can('manage-point-rules')
+                <section id="aturan-poin" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 md:px-6">
+                        <div>
+                            <h2 class="text-lg font-semibold text-slate-900">Aturan Konversi Poin</h2>
+                            <p class="mt-1 text-sm text-slate-500">Aturan ukuran botol tertentu akan diprioritaskan sebelum rumus mililiter per poin.</p>
+                        </div>
+                        <a href="{{ route('settings.point-rules.create') }}" class="inline-flex items-center gap-2 rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900">
+                            <span class="material-symbols-outlined text-base">add</span>Tambah Aturan
+                        </a>
+                    </div>
+                    <div class="overflow-x-auto p-5 md:p-6">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                                <tr>
+                                    <th class="px-4 py-3">Volume (ml)</th>
+                                    <th class="px-4 py-3">Poin</th>
+                                    <th class="px-4 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @forelse($pointRules as $pointRule)
+                                    <tr>
+                                        <td class="px-4 py-3 font-medium text-slate-800">{{ $pointRule->volume_ml }} ml</td>
+                                        <td class="px-4 py-3 text-slate-700">{{ rtrim(rtrim(number_format((float) $pointRule->points, 2, '.', ''), '0'), '.') }} Poin</td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex justify-end gap-2">
+                                                <a href="{{ route('settings.point-rules.edit', $pointRule) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">Edit</a>
+                                                <form action="{{ route('settings.point-rules.destroy', $pointRule) }}" method="POST" onsubmit="return confirm('Hapus aturan poin ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm text-rose-600 hover:bg-rose-50">Hapus</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="3" class="px-4 py-8 text-center text-sm text-slate-500">Belum ada aturan konversi poin khusus.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             @endcan
 
             <section id="akun" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

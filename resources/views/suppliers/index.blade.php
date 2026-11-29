@@ -10,9 +10,11 @@
             <h1 class="font-headline-xl text-headline-xl text-text-primary">Supplier</h1>
             <p class="font-body-md text-body-md text-text-secondary">Kelola pemasok untuk penerimaan barang dan purchase order.</p>
         </div>
-        <a href="{{ route('suppliers.create') }}" class="inline-flex h-10 items-center justify-center gap-space-xs rounded-lg bg-sidebar-surface px-space-md font-label-md text-label-md text-on-primary hover:bg-sidebar-base">
-            <span class="material-symbols-outlined">add</span> Tambah Supplier
-        </a>
+        @can('manage-master-data')
+            <a href="{{ route('suppliers.create') }}" class="inline-flex h-10 items-center justify-center gap-space-xs rounded-lg bg-sidebar-surface px-space-md font-label-md text-label-md text-on-primary hover:bg-sidebar-base">
+                <span class="material-symbols-outlined">add</span> Tambah Supplier
+            </a>
+        @endcan
     </div>
 
     <div class="overflow-hidden rounded-xl border border-border-subtle bg-card-surface shadow-sm">
@@ -50,7 +52,9 @@
                             </td>
                             <td class="px-space-md py-3 text-right">
                                 <div class="inline-flex items-center gap-space-xs">
-                                    <a href="{{ route('suppliers.edit', $supplier) }}" class="rounded-lg border border-border-subtle px-3 py-1.5 font-label-sm text-label-sm text-text-secondary hover:bg-canvas-subtle">Edit</a>
+                                    @can('manage-master-data')
+                                        <a href="{{ route('suppliers.edit', $supplier) }}" class="rounded-lg border border-border-subtle px-3 py-1.5 font-label-sm text-label-sm text-text-secondary hover:bg-canvas-subtle">Edit</a>
+                                    @endcan
                                     @can('delete-master')
                                         <form action="{{ route('suppliers.destroy', $supplier) }}" method="POST" onsubmit="return confirm('Hapus supplier ini?')">
                                             @csrf

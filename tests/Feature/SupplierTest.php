@@ -85,7 +85,7 @@ class SupplierTest extends TestCase
 
     public function test_supplier_name_is_required_and_unique(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         Supplier::create(['name' => 'Existing Supplier', 'is_active' => true]);
 
         $this->actingAs($user)

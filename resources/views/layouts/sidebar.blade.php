@@ -47,10 +47,6 @@
                             <span class="material-symbols-outlined text-body-sm">output</span>
                             <span class="font-body-sm text-body-sm truncate">Barang Keluar</span>
                         </a>
-                        <span class="flex items-center gap-space-xs py-space-xs px-space-sm rounded text-primary-fixed-dim/70 cursor-not-allowed" aria-disabled="true" title="Fitur transfer lokasi belum tersedia">
-                            <span class="material-symbols-outlined text-body-sm">swap_horiz</span>
-                            <span class="font-body-sm text-body-sm truncate">Transfer Lokasi (belum tersedia)</span>
-                        </span>
                         <a class="flex items-center gap-space-xs py-space-xs px-space-sm rounded {{ request()->is('transaksi') ? 'text-on-primary bg-sidebar-active' : 'text-primary-fixed-dim hover:text-on-primary hover:bg-sidebar-active' }} transition-colors" data-path="riwayat-transaksi" href="{{ route('transaksi.index') }}">
                             <span class="material-symbols-outlined text-body-sm">history</span>
                             <span class="font-body-sm text-body-sm truncate">Riwayat Transaksi</span>

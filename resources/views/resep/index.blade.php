@@ -10,9 +10,11 @@
             <h1 class="font-headline-xl text-headline-xl text-text-primary">Resep Cocktail</h1>
             <p class="font-body-md text-body-md text-text-secondary">Komposisi mengacu pada barang inventaris. Biaya hanya dihitung dari HPP dan satuan yang tersedia.</p>
         </div>
-        <a href="{{ route('resep.create') }}" class="inline-flex h-10 items-center justify-center gap-space-xs rounded-lg bg-sidebar-surface px-space-md font-label-md text-label-md text-on-primary hover:bg-sidebar-base">
-            <span class="material-symbols-outlined">add</span> Tambah Resep
-        </a>
+        @can('manage-master-data')
+            <a href="{{ route('resep.create') }}" class="inline-flex h-10 items-center justify-center gap-space-xs rounded-lg bg-sidebar-surface px-space-md font-label-md text-label-md text-on-primary hover:bg-sidebar-base">
+                <span class="material-symbols-outlined">add</span> Tambah Resep
+            </a>
+        @endcan
     </div>
 
     <div class="grid gap-gutter lg:grid-cols-12">
@@ -62,7 +64,9 @@
                         </p>
                     </div>
                     <div class="flex shrink-0 gap-space-xs">
-                        <a href="{{ route('resep.edit', $selectedRecipe) }}" class="rounded-lg border border-border-subtle px-3 py-2 font-label-sm text-label-sm text-text-secondary hover:bg-canvas-subtle">Edit</a>
+                        @can('manage-master-data')
+                            <a href="{{ route('resep.edit', $selectedRecipe) }}" class="rounded-lg border border-border-subtle px-3 py-2 font-label-sm text-label-sm text-text-secondary hover:bg-canvas-subtle">Edit</a>
+                        @endcan
                         @can('delete-master')
                             <form action="{{ route('resep.destroy', $selectedRecipe) }}" method="POST" onsubmit="return confirm('Hapus resep ini?')">
                                 @csrf

@@ -33,18 +33,18 @@ class RbacTest extends TestCase
         $this->actingAs($admin)->get('/pengaturan')->assertOk();
     }
 
-    public function test_manager_tidak_bisa_akses_settings(): void
+    public function test_manager_bisa_akses_settings(): void
     {
         $manager = User::factory()->manager()->create();
 
-        $this->actingAs($manager)->get('/pengaturan')->assertForbidden();
+        $this->actingAs($manager)->get('/pengaturan')->assertOk();
     }
 
-    public function test_staff_tidak_bisa_akses_settings(): void
+    public function test_staff_bisa_akses_settings(): void
     {
         $staff = User::factory()->create();
 
-        $this->actingAs($staff)->get('/pengaturan')->assertForbidden();
+        $this->actingAs($staff)->get('/pengaturan')->assertOk();
     }
 
     public function test_admin_dan_manager_bisa_hapus_barang(): void
@@ -65,6 +65,15 @@ class RbacTest extends TestCase
 
         $this->actingAs($staff)->delete("/barang/{$barang->id}")->assertForbidden();
         $this->assertDatabaseHas('barangs', ['id' => $barang->id]);
+    }
+
+    public function test_staff_tidak_bisa_buka_form_create_barang(): void
+    {
+        $staff = User::factory()->create();
+
+        $this->actingAs($staff)
+            ->get('/barang/create')
+            ->assertForbidden();
     }
 
     public function test_staff_bisa_transaksi_masuk(): void
@@ -104,21 +113,27 @@ class RbacTest extends TestCase
         ])->assertForbidden();
     }
 
-    public function test_staff_tidak_bisa_akses_pengaturan_users(): void
+    public function test_staff_bisa_akses_halaman_pengaturan_tapi_tidak_kelola_users(): void
     {
         $staff = User::factory()->create();
 
-        $this->actingAs($staff)->get('/pengaturan')->assertForbidden();
+        $this->actingAs($staff)->get('/pengaturan')->assertOk();
+        $this->actingAs($staff)->post('/pengaturan/pengguna', [
+            'name' => 'User Baru',
+            'email' => 'staff-tambah-user@warehouse.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertForbidden();
     }
 
-    public function test_staff_tidak_bisa_update_pengaturan(): void
+    public function test_staff_bisa_update_pengaturan_umum(): void
     {
         $staff = User::factory()->create();
 
         $this->actingAs($staff)->put('/pengaturan', [
             'milliliters_per_point' => 70,
             'default_stock_minimum' => 5,
-        ])->assertForbidden();
+        ])->assertRedirect();
     }
 
     public function test_staff_tidak_bisa_hapus_supplier(): void

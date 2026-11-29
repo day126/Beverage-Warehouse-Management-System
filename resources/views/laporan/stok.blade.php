@@ -16,10 +16,10 @@
                 <p class="font-body-md text-body-md text-text-secondary mt-0.5">Rekapitulasi kuantitas botol fisik, volume cairan total, dan nilai buku aset minuman.</p>
             </div>
             <div class="flex items-center gap-space-sm">
-                <button onclick="window.print()" class="inline-flex items-center gap-space-xs px-4 py-2 rounded-lg bg-canvas-subtle hover:bg-canvas-bg text-text-secondary font-label-md text-label-md transition-colors border border-border-subtle/50 cursor-pointer">
+                <a href="{{ route('laporan.pdf.stok') }}" target="_blank" class="inline-flex items-center gap-space-xs px-4 py-2 rounded-lg bg-canvas-subtle hover:bg-canvas-bg text-text-secondary font-label-md text-label-md transition-colors border border-border-subtle/50 cursor-pointer">
                     <span class="material-symbols-outlined text-body-md">print</span>
                     Cetak Laporan
-                </button>
+                </a>
             </div>
         </div>
 

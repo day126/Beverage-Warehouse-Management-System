@@ -14,7 +14,7 @@ class RecipeTest extends TestCase
 
     public function test_recipe_and_inventory_ingredients_are_persisted_and_costed_from_actual_hpp(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $barang = $this->createBarang('RUM-700', 'Rum 700ml', 700000);
 
         $this->actingAs($user)
@@ -44,7 +44,7 @@ class RecipeTest extends TestCase
 
     public function test_recipe_cost_is_not_estimated_when_actual_hpp_is_missing(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $barang = $this->createBarang('NO-HPP', 'Unpriced Ingredient', null);
         $recipe = Recipe::create([
             'code' => 'RCP-UNPRICED',
@@ -119,7 +119,7 @@ class RecipeTest extends TestCase
 
     public function test_recipe_requires_existing_distinct_inventory_ingredients(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $barang = $this->createBarang('DUP-RCP', 'Duplicate Recipe Item', 700000);
 
         $this->actingAs($user)

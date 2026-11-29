@@ -17,6 +17,7 @@ class PurchaseOrder extends Model
         'catatan',
         'status',
         'supplier_id',
+        'approved_by',
     ];
 
     public function barang(): BelongsTo
@@ -32,5 +33,10 @@ class PurchaseOrder extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 }

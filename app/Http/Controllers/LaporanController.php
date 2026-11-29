@@ -4,13 +4,55 @@ namespace App\Http\Controllers;
 
 use App\Models\Barang;
 use App\Models\TransaksiStok;
+use App\Models\WarehouseSetting;
 use App\Support\CsvSanitizer;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanController extends Controller
 {
+    public function exportPdfStok(): StreamedResponse
+    {
+        $barangs = Barang::orderBy('nama_barang')->get();
+        $setting = WarehouseSetting::current();
+
+        $pdf = Pdf::loadView('laporan.pdf-stok', compact('barangs', 'setting'));
+
+        return response()->streamDownload(
+            fn () => print ($pdf->output()),
+            'laporan-stok.pdf',
+            ['Content-Type' => 'application/pdf']
+        );
+    }
+
+    public function exportPdfTransaksi(Request $request): StreamedResponse
+    {
+        $filters = $request->validate([
+            'bulan' => ['nullable', 'integer', 'between:1,12'],
+            'tahun' => ['nullable', 'integer', 'between:2000,2100'],
+            'jenis' => ['nullable', 'in:masuk,keluar'],
+        ]);
+
+        $query = TransaksiStok::with(['barang', 'supplier'])
+            ->when(! empty($filters['bulan']), fn ($q) => $q->whereMonth('tanggal', $filters['bulan']))
+            ->when(! empty($filters['tahun']), fn ($q) => $q->whereYear('tanggal', $filters['tahun']))
+            ->when(! empty($filters['jenis']), fn ($q) => $q->where('jenis', $filters['jenis']))
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id');
+
+        $transaksis = $query->get();
+        $setting = WarehouseSetting::current();
+        $pdf = Pdf::loadView('laporan.pdf-transaksi', compact('transaksis', 'setting', 'filters'));
+
+        return response()->streamDownload(
+            fn () => print ($pdf->output()),
+            'laporan-transaksi.pdf',
+            ['Content-Type' => 'application/pdf']
+        );
+    }
+
     public function stok()
     {
         $barangs = Barang::orderBy('nama_barang')->get();

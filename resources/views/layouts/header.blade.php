@@ -33,10 +33,6 @@
 
     <!-- Right: Notifications & Profile -->
     <div class="flex items-center gap-2 md:gap-3 shrink-0">
-        <!-- Notification button -->
-        <button class="relative flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400 shadow-sm" type="button" title="Notifikasi stok belum tersedia" aria-label="Notifikasi stok belum tersedia" disabled>
-            <span class="material-symbols-outlined text-lg">notifications</span>
-        </button>
 
         <!-- Profile badge -->
         <div class="flex items-center gap-3 rounded-full border border-slate-200 bg-white/80 px-2 py-1.5 shadow-sm">
