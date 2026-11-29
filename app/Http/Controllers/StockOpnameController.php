@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Barang;
 use App\Models\StockOpname;
+use App\Models\TransaksiStok;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,7 @@ class StockOpnameController extends Controller
 
             $barang->update(['stok' => $data['physical_stock']]);
 
-            StockOpname::create([
+            $opname = StockOpname::create([
                 'barang_id' => $barang->id,
                 'user_id' => $request->user()->id,
                 'system_stock' => $systemStock,
@@ -54,6 +55,18 @@ class StockOpnameController extends Controller
                 'reason' => $data['reason'],
                 'checked_at' => $data['checked_at'],
             ]);
+
+            if ($difference !== 0) {
+                TransaksiStok::create([
+                    'barang_id' => $barang->id,
+                    'jenis' => $difference > 0 ? 'masuk' : 'keluar',
+                    'jumlah' => abs($difference),
+                    'tanggal' => $data['checked_at'],
+                    'referensi' => 'OPNAME-'.$opname->id,
+                    'keterangan' => 'Stock opname: sistem '.$systemStock.' -> fisik '.$data['physical_stock'].'. Alasan: '.$data['reason'],
+                    'supplier_id' => null,
+                ]);
+            }
         });
 
         return redirect()->route('stock-opname.index')
