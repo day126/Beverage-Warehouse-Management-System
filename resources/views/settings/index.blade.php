@@ -33,9 +33,9 @@
                 <a href="#operasional" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Parameter operasional</a>
             @endcan
             <a href="#akun" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Akun saya</a>
-            @if($isAdmin)
+            @can('manage-users')
                 <a href="#pengguna" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:block">Pengguna</a>
-            @endif
+            @endcan
         </nav>
 
         <div class="min-w-0 space-y-6">
@@ -171,7 +171,7 @@
                 </div>
             </section>
 
-            @if($isAdmin)
+            @can('manage-users')
                 <section id="pengguna" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <div class="border-b border-slate-100 px-5 py-4 md:px-6">
                         <h2 class="text-lg font-semibold text-slate-900">Pengguna</h2>
@@ -252,7 +252,7 @@
                         <div class="border-t border-slate-100 px-5 py-4">{{ $users->links() }}</div>
                     @endif
                 </section>
-            @endif
+            @endcan
         </div>
     </div>
 </div>

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Barang;
+use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -89,5 +90,50 @@ class RbacTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertForbidden();
+    }
+
+    public function test_manager_tidak_bisa_manage_users(): void
+    {
+        $manager = User::factory()->manager()->create();
+
+        $this->actingAs($manager)->post('/pengaturan/pengguna', [
+            'name' => 'User Baru',
+            'email' => 'manager-tambah-user@warehouse.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertForbidden();
+    }
+
+    public function test_staff_tidak_bisa_akses_pengaturan_users(): void
+    {
+        $staff = User::factory()->create();
+
+        $this->actingAs($staff)->get('/pengaturan')->assertForbidden();
+    }
+
+    public function test_staff_tidak_bisa_update_pengaturan(): void
+    {
+        $staff = User::factory()->create();
+
+        $this->actingAs($staff)->put('/pengaturan', [
+            'milliliters_per_point' => 70,
+            'default_stock_minimum' => 5,
+        ])->assertForbidden();
+    }
+
+    public function test_staff_tidak_bisa_hapus_supplier(): void
+    {
+        $staff = User::factory()->create();
+        $supplier = Supplier::create(['name' => 'PT RBAC Test', 'is_active' => true]);
+
+        $this->actingAs($staff)->delete("/suppliers/{$supplier->id}")->assertForbidden();
+    }
+
+    public function test_manager_bisa_hapus_supplier(): void
+    {
+        $manager = User::factory()->manager()->create();
+        $supplier = Supplier::create(['name' => 'PT RBAC Test 2', 'is_active' => true]);
+
+        $this->actingAs($manager)->delete("/suppliers/{$supplier->id}")->assertRedirect();
     }
 }

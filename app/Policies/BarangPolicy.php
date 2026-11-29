@@ -42,6 +42,10 @@ class BarangPolicy
     /**
      * Determine whether the user can delete the model.
      */
+    /**
+     * Hanya admin & manager yang boleh hapus.
+     * Staff tidak boleh hapus master data.
+     */
     public function delete(User $user, Barang $barang): bool
     {
         return $user->hasRole([User::ROLE_ADMIN, User::ROLE_MANAGER]);

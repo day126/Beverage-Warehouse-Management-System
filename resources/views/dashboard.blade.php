@@ -476,13 +476,15 @@
         <span class="material-symbols-outlined text-body-lg text-text-secondary">receipt_long</span> Kartu Riwayat Stok
     </a>
     <div class="h-px bg-border-subtle my-1"></div>
-    <form id="contextDeleteForm" method="POST" action="#" onsubmit="return confirm('Apakah Anda yakin ingin menghapus SKU minuman ini?')">
-        @csrf
-        @method('DELETE')
-        <button type="submit" class="w-full text-left flex items-center gap-2 px-3 py-2 hover:bg-status-danger-bg text-status-danger transition-colors cursor-pointer">
-            <span class="material-symbols-outlined text-body-lg">delete_sweep</span> Hapus SKU
-        </button>
-    </form>
+    @can('delete-master')
+        <form id="contextDeleteForm" method="POST" action="#" onsubmit="return confirm('Apakah Anda yakin ingin menghapus SKU minuman ini?')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="w-full text-left flex items-center gap-2 px-3 py-2 hover:bg-status-danger-bg text-status-danger transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-body-lg">delete_sweep</span> Hapus SKU
+            </button>
+        </form>
+    @endcan
 </div>
 
 <!-- Slide-Over Drawer: Tambah / Edit Minuman -->

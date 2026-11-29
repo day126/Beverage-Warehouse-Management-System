@@ -29,12 +29,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Admin: akses penuh ke manajemen user
         Gate::define('manage-users', fn (User $user): bool => $user->isAdmin());
 
+        // Admin: ubah pengaturan global gudang
         Gate::define('manage-settings', fn (User $user): bool => $user->hasRole([User::ROLE_ADMIN]));
 
+        // Admin & Manager: hapus master data
         Gate::define('delete-master', fn (User $user): bool => $user->hasRole([User::ROLE_ADMIN, User::ROLE_MANAGER]));
 
+        // Semua role: operasi transaksi
         Gate::define('manage-operations', fn (User $user): bool => $user->hasRole([User::ROLE_ADMIN, User::ROLE_MANAGER, User::ROLE_STAFF]));
 
         Gate::policy(Barang::class, BarangPolicy::class);
