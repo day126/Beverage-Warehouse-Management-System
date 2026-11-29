@@ -9,6 +9,7 @@ class PurchaseOrder extends Model
 {
     protected $fillable = [
         'barang_id',
+        'user_id',
         'tanggal_pesan',
         'jumlah_pesan',
         'satuan',
@@ -26,5 +27,10 @@ class PurchaseOrder extends Model
     public function supplierRelation(): BelongsTo
     {
         return $this->belongsTo(Supplier::class, 'supplier_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

@@ -157,6 +157,7 @@ class TransaksiStokController extends Controller
 
             $transaction = TransaksiStok::create([
                 'barang_id' => $barang->id,
+                'user_id' => $userId,
                 'supplier_id' => $data['supplier_id'] ?? null,
                 'jenis' => $type,
                 'jumlah' => $data['jumlah'],

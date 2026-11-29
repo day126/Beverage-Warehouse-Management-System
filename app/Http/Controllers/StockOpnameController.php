@@ -59,6 +59,7 @@ class StockOpnameController extends Controller
             if ($difference !== 0) {
                 TransaksiStok::create([
                     'barang_id' => $barang->id,
+                    'user_id' => $request->user()->id,
                     'jenis' => $difference > 0 ? 'masuk' : 'keluar',
                     'jumlah' => abs($difference),
                     'tanggal' => $data['checked_at'],

@@ -9,6 +9,7 @@ class TransaksiStok extends Model
 {
     protected $fillable = [
         'barang_id',
+        'user_id',
         'jenis',
         'jumlah',
         'tanggal',
@@ -25,5 +26,10 @@ class TransaksiStok extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

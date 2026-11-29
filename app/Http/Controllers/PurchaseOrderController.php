@@ -49,6 +49,7 @@ class PurchaseOrderController extends Controller
 
         PurchaseOrder::create([
             'barang_id' => $barang->id,
+            'user_id' => auth()->id(),
             'tanggal_pesan' => $data['tanggal_pesan'],
             'jumlah_pesan' => $data['jumlah_pesan'],
             'satuan' => $barang->satuan,
