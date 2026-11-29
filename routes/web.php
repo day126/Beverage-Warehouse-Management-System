@@ -201,17 +201,17 @@ Route::middleware('auth')->group(function () {
     Route::get(
         '/purchase-orders/csv',
         [PurchaseOrderController::class, 'exportCsv']
-    )->name('purchase-orders.csv');
+    )->middleware('throttle:10,1')->name('purchase-orders.csv');
 
     Route::get(
         '/purchase-orders/barang-perlu-order/csv',
         [PurchaseOrderController::class, 'exportNeedOrderCsv']
-    )->name('purchase-orders.need-order.csv');
+    )->middleware('throttle:10,1')->name('purchase-orders.need-order.csv');
 
     Route::get(
         '/purchase-orders/{id}/pdf',
         [PurchaseOrderController::class, 'exportPdf']
-    )->name('purchase-orders.pdf');
+    )->middleware('throttle:10,1')->name('purchase-orders.pdf');
 
     // ====================
     // LAPORAN
@@ -237,12 +237,12 @@ Route::middleware('auth')->group(function () {
     Route::get(
         '/laporan/transaksi/csv-bulan',
         [LaporanController::class, 'exportCsvBulan']
-    )->name('laporan.csv.bulan');
+    )->middleware('throttle:10,1')->name('laporan.csv.bulan');
 
     // CSV seluruh riwayat transaksi
     Route::get(
         '/laporan/transaksi/csv-semua',
         [LaporanController::class, 'exportCsvSemua']
-    )->name('laporan.csv.semua');
+    )->middleware('throttle:10,1')->name('laporan.csv.semua');
 
 });

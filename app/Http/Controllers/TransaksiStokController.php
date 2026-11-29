@@ -22,7 +22,8 @@ class TransaksiStokController extends Controller
         $transaksis = TransaksiStok::with(['barang', 'supplier'])
             ->latest('tanggal')
             ->latest()
-            ->get();
+            ->paginate(50)
+            ->withQueryString();
 
         return view('transaksi.index', compact('transaksis'));
     }

@@ -43,6 +43,11 @@
                     <p class="mt-1 font-body-sm text-body-sm text-text-secondary">Tambahkan resep dan pilih bahan yang benar-benar terdaftar pada inventaris.</p>
                 </div>
             @endforelse
+            @if ($recipes->hasPages())
+                <div class="pt-2">
+                    {{ $recipes->links() }}
+                </div>
+            @endif
         </section>
 
         <section class="min-w-0 space-y-space-md rounded-xl border border-border-subtle bg-card-surface p-space-lg shadow-sm lg:col-span-7">

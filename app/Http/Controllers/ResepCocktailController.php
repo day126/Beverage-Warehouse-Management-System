@@ -19,7 +19,8 @@ class ResepCocktailController extends Controller
         $recipes = Recipe::query()
             ->with(['ingredients.barang'])
             ->orderBy('name')
-            ->get();
+            ->paginate(50)
+            ->withQueryString();
 
         $recipes->each(function (Recipe $recipe) {
             $ingredientCosts = $recipe->ingredients->map(

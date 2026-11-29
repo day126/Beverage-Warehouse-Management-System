@@ -88,6 +88,11 @@
                     </tbody>
                 </table>
             </div>
+            @if ($transaksis->hasPages())
+                <div class="border-t border-border-subtle p-space-md">
+                    {{ $transaksis->links() }}
+                </div>
+            @endif
         </div>
     </div>
 </div>

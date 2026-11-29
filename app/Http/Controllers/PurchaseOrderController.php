@@ -23,7 +23,8 @@ class PurchaseOrderController extends Controller
         $purchaseOrders = PurchaseOrder::with('barang')
             ->latest('tanggal_pesan')
             ->latest()
-            ->get();
+            ->paginate(50)
+            ->withQueryString();
 
         return view('barang.monitoring', compact(
             'barangs',
@@ -68,14 +69,13 @@ class PurchaseOrderController extends Controller
      */
     public function exportCsv()
     {
-        $purchaseOrders = PurchaseOrder::with('barang')
+        $query = PurchaseOrder::with('barang')
             ->latest('tanggal_pesan')
-            ->latest()
-            ->get();
+            ->latest();
 
         $filename = 'riwayat-purchase-order-'.date('Y-m-d').'.csv';
 
-        return response()->streamDownload(function () use ($purchaseOrders) {
+        return response()->streamDownload(function () use ($query) {
 
             $handle = fopen('php://output', 'w');
 
@@ -93,19 +93,21 @@ class PurchaseOrderController extends Controller
                 'Status',
             ]));
 
-            foreach ($purchaseOrders as $order) {
+            $query->chunk(500, function ($purchaseOrders) use ($handle) {
+                foreach ($purchaseOrders as $order) {
 
-                fputcsv($handle, CsvSanitizer::sanitizeRow([
-                    $order->tanggal_pesan,
-                    $order->barang->kode_barang ?? '-',
-                    $order->barang->nama_barang ?? '-',
-                    $order->jumlah_pesan,
-                    $order->satuan,
-                    $order->supplier ?? '-',
-                    $order->catatan ?? '-',
-                    $order->status,
-                ]));
-            }
+                    fputcsv($handle, CsvSanitizer::sanitizeRow([
+                        $order->tanggal_pesan,
+                        $order->barang->kode_barang ?? '-',
+                        $order->barang->nama_barang ?? '-',
+                        $order->jumlah_pesan,
+                        $order->satuan,
+                        $order->supplier ?? '-',
+                        $order->catatan ?? '-',
+                        $order->status,
+                    ]));
+                }
+            });
 
             fclose($handle);
 
@@ -121,13 +123,12 @@ class PurchaseOrderController extends Controller
      */
     public function exportNeedOrderCsv()
     {
-        $barangs = Barang::whereColumn('stok', '<=', 'stok_minimum')
-            ->orderBy('nama_barang')
-            ->get();
+        $query = Barang::whereColumn('stok', '<=', 'stok_minimum')
+            ->orderBy('nama_barang');
 
         $filename = 'barang-perlu-order-'.date('Y-m-d').'.csv';
 
-        return response()->streamDownload(function () use ($barangs) {
+        return response()->streamDownload(function () use ($query) {
 
             $handle = fopen('php://output', 'w');
 
@@ -144,23 +145,25 @@ class PurchaseOrderController extends Controller
                 'Status',
             ]));
 
-            foreach ($barangs as $barang) {
+            $query->chunk(500, function ($barangs) use ($handle) {
+                foreach ($barangs as $barang) {
 
-                $kebutuhanOrder = max(
-                    0,
-                    $barang->stok_minimum - $barang->stok
-                );
+                    $kebutuhanOrder = max(
+                        0,
+                        $barang->stok_minimum - $barang->stok
+                    );
 
-                fputcsv($handle, CsvSanitizer::sanitizeRow([
-                    $barang->kode_barang,
-                    $barang->nama_barang,
-                    $barang->satuan,
-                    $barang->stok,
-                    $barang->stok_minimum,
-                    $kebutuhanOrder,
-                    'Perlu Order',
-                ]));
-            }
+                    fputcsv($handle, CsvSanitizer::sanitizeRow([
+                        $barang->kode_barang,
+                        $barang->nama_barang,
+                        $barang->satuan,
+                        $barang->stok,
+                        $barang->stok_minimum,
+                        $kebutuhanOrder,
+                        'Perlu Order',
+                    ]));
+                }
+            });
 
             fclose($handle);
 

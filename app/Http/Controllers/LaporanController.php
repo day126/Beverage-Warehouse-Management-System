@@ -48,7 +48,8 @@ class LaporanController extends Controller
         $transaksis = $query
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(100)
+            ->withQueryString();
 
         /*
         |--------------------------------------------------------------------------
@@ -212,11 +213,10 @@ class LaporanController extends Controller
         $bulan = $filters['bulan'] ?? date('m');
         $tahun = $filters['tahun'] ?? date('Y');
 
-        $transaksis = TransaksiStok::with(['barang', 'supplier'])
+        $query = TransaksiStok::with(['barang', 'supplier'])
             ->whereMonth('tanggal', $bulan)
             ->whereYear('tanggal', $tahun)
-            ->orderBy('tanggal')
-            ->get();
+            ->orderBy('tanggal');
 
         $namaBulan = date('F', mktime(0, 0, 0, $bulan, 1));
 
@@ -226,7 +226,7 @@ class LaporanController extends Controller
             $tahun.
             '.csv';
 
-        return response()->streamDownload(function () use ($transaksis) {
+        return response()->streamDownload(function () use ($query) {
 
             $handle = fopen('php://output', 'w');
 
@@ -243,55 +243,59 @@ class LaporanController extends Controller
                 'Catatan',
             ]));
 
-            foreach ($transaksis as $transaksi) {
+            $query->chunk(500, function ($transaksis) use ($handle) {
+                foreach ($transaksis as $transaksi) {
 
-                $keterangan = $transaksi->keterangan ?? '';
+                    $keterangan = $transaksi->keterangan ?? '';
 
-                $supplier = '';
-                $diambilOleh = '';
+                    $supplier = '';
+                    $diambilOleh = '';
 
-                if (preg_match(
-                    '/Supplier:\s*([^|]+)/i',
-                    $keterangan,
-                    $match
-                )) {
-                    $supplier = trim($match[1]);
+                    if (preg_match(
+                        '/Supplier:\s*([^|]+)/i',
+                        $keterangan,
+                        $match
+                    )) {
+                        $supplier = trim($match[1]);
+                    }
+
+                    if (preg_match(
+                        '/Diambil Oleh:\s*([^|]+)/i',
+                        $keterangan,
+                        $match
+                    )) {
+                        $diambilOleh = trim($match[1]);
+                    }
+
+                    $dariDivisi = '';
+
+                    if (preg_match(
+                        '/Divisi:\s*([^|]+)/i',
+                        $keterangan,
+                        $match
+                    )) {
+                        $dariDivisi = trim($match[1]);
+                    }
+
+                    fputcsv($handle, CsvSanitizer::sanitizeRow([
+                        $transaksi->tanggal,
+                        ucfirst($transaksi->jenis),
+                        $transaksi->barang->kode_barang ?? '-',
+                        $transaksi->barang->nama_barang ?? '-',
+                        $transaksi->jumlah,
+                        $transaksi->barang->satuan ?? '-',
+                        '-',
+                        $dariDivisi,
+                        $supplier ?: $diambilOleh,
+                        $keterangan,
+                    ]));
                 }
-
-                if (preg_match(
-                    '/Diambil Oleh:\s*([^|]+)/i',
-                    $keterangan,
-                    $match
-                )) {
-                    $diambilOleh = trim($match[1]);
-                }
-
-                $dariDivisi = '';
-
-                if (preg_match(
-                    '/Divisi:\s*([^|]+)/i',
-                    $keterangan,
-                    $match
-                )) {
-                    $dariDivisi = trim($match[1]);
-                }
-
-                fputcsv($handle, CsvSanitizer::sanitizeRow([
-                    $transaksi->tanggal,
-                    ucfirst($transaksi->jenis),
-                    $transaksi->barang->kode_barang ?? '-',
-                    $transaksi->barang->nama_barang ?? '-',
-                    $transaksi->jumlah,
-                    $transaksi->barang->satuan ?? '-',
-                    '-',
-                    $dariDivisi,
-                    $supplier ?: $diambilOleh,
-                    $keterangan,
-                ]));
-            }
+            });
 
             fclose($handle);
-        }, $filename);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     /*
@@ -302,11 +306,10 @@ class LaporanController extends Controller
 
     public function exportCsvSemua(): StreamedResponse
     {
-        $transaksis = TransaksiStok::with(['barang', 'supplier'])
-            ->orderBy('tanggal')
-            ->get();
+        $query = TransaksiStok::with(['barang', 'supplier'])
+            ->orderBy('tanggal');
 
-        return response()->streamDownload(function () use ($transaksis) {
+        return response()->streamDownload(function () use ($query) {
 
             $handle = fopen('php://output', 'w');
 
@@ -323,53 +326,57 @@ class LaporanController extends Controller
                 'Catatan',
             ]));
 
-            foreach ($transaksis as $transaksi) {
+            $query->chunk(500, function ($transaksis) use ($handle) {
+                foreach ($transaksis as $transaksi) {
 
-                $keterangan = $transaksi->keterangan ?? '';
+                    $keterangan = $transaksi->keterangan ?? '';
 
-                $supplier = '';
-                $diambilOleh = '';
-                $divisi = '';
+                    $supplier = '';
+                    $diambilOleh = '';
+                    $divisi = '';
 
-                if (preg_match(
-                    '/Supplier:\s*([^|]+)/i',
-                    $keterangan,
-                    $match
-                )) {
-                    $supplier = trim($match[1]);
+                    if (preg_match(
+                        '/Supplier:\s*([^|]+)/i',
+                        $keterangan,
+                        $match
+                    )) {
+                        $supplier = trim($match[1]);
+                    }
+
+                    if (preg_match(
+                        '/Diambil Oleh:\s*([^|]+)/i',
+                        $keterangan,
+                        $match
+                    )) {
+                        $diambilOleh = trim($match[1]);
+                    }
+
+                    if (preg_match(
+                        '/Divisi:\s*([^|]+)/i',
+                        $keterangan,
+                        $match
+                    )) {
+                        $divisi = trim($match[1]);
+                    }
+
+                    fputcsv($handle, CsvSanitizer::sanitizeRow([
+                        $transaksi->tanggal,
+                        ucfirst($transaksi->jenis),
+                        $transaksi->barang->kode_barang ?? '-',
+                        $transaksi->barang->nama_barang ?? '-',
+                        $transaksi->jumlah,
+                        $transaksi->barang->satuan ?? '-',
+                        '-',
+                        $divisi,
+                        $supplier ?: $diambilOleh,
+                        $keterangan,
+                    ]));
                 }
-
-                if (preg_match(
-                    '/Diambil Oleh:\s*([^|]+)/i',
-                    $keterangan,
-                    $match
-                )) {
-                    $diambilOleh = trim($match[1]);
-                }
-
-                if (preg_match(
-                    '/Divisi:\s*([^|]+)/i',
-                    $keterangan,
-                    $match
-                )) {
-                    $divisi = trim($match[1]);
-                }
-
-                fputcsv($handle, CsvSanitizer::sanitizeRow([
-                    $transaksi->tanggal,
-                    ucfirst($transaksi->jenis),
-                    $transaksi->barang->kode_barang ?? '-',
-                    $transaksi->barang->nama_barang ?? '-',
-                    $transaksi->jumlah,
-                    $transaksi->barang->satuan ?? '-',
-                    '-',
-                    $divisi,
-                    $supplier ?: $diambilOleh,
-                    $keterangan,
-                ]));
-            }
+            });
 
             fclose($handle);
-        }, 'semua-riwayat-transaksi.csv');
+        }, 'semua-riwayat-transaksi.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 }

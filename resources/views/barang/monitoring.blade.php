@@ -110,6 +110,11 @@
                     </tbody>
                 </table>
             </div>
+            @if ($purchaseOrders->hasPages())
+                <div class="border-t border-border-subtle p-space-md">
+                    {{ $purchaseOrders->links() }}
+                </div>
+            @endif
         </div>
 
         <!-- Riwayat Purchase Orders Table -->

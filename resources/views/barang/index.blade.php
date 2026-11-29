@@ -371,6 +371,11 @@
                     </tbody>
                 </table>
             </div>
+            @if ($barangs->hasPages())
+                <div class="mt-4 border-t border-border-subtle p-space-md">
+                    {{ $barangs->links() }}
+                </div>
+            @endif
 
             <!-- Summary Footbar & Aggregates -->
             <div class="bg-canvas-subtle p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md border-t border-border-subtle/50">

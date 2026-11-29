@@ -49,7 +49,7 @@ class BarangController extends Controller
             };
         }
 
-        $barangs = $query->latest()->get();
+        $barangs = $query->latest()->paginate(50)->withQueryString();
         $allBarangs = $inventory->get();
         $totalBotol = $allBarangs->sum('stok');
         $totalVolume = $allBarangs->sum('volume_ml');
@@ -163,7 +163,8 @@ class BarangController extends Controller
         $purchaseOrders = PurchaseOrder::with('barang')
             ->latest('tanggal_pesan')
             ->latest()
-            ->get();
+            ->paginate(50)
+            ->withQueryString();
 
         return view('barang.monitoring', compact('barangs', 'purchaseOrders', 'suppliers'));
     }
