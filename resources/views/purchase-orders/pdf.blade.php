@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="id">
 
+@php
+    $warehouseSetting = \App\Models\WarehouseSetting::current();
+@endphp
+
 <head>
 
     <meta charset="UTF-8">
@@ -221,7 +225,7 @@
                 <td>
 
                     <div class="company">
-                        Emperor Resto
+                        {{ $warehouseSetting->warehouse_name ?: 'Gudang F&B' }}
                     </div>
 
                     <div class="company-subtitle">
@@ -472,7 +476,7 @@
     <div class="footer">
 
         Dokumen ini dibuat secara otomatis oleh
-        Sistem Manajemen Persediaan Emperor Resto.
+        Sistem Manajemen Persediaan {{ $warehouseSetting->warehouse_name ?: 'Gudang F&B' }}.
 
         <br>
 

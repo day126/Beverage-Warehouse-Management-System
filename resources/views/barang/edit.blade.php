@@ -3,6 +3,10 @@
 @section('title', 'Edit Minuman | Smart WMS Minuman & Bar ERP')
 
 @section('content')
+@php
+    $warehouseSetting = \App\Models\WarehouseSetting::current();
+    $locations = (array) ($warehouseSetting->locations ?: \App\Models\WarehouseSetting::defaults()['locations']);
+@endphp
 <div class="w-full max-w-4xl mx-auto px-margin py-margin">
     <!-- Header -->
     <div class="flex items-center justify-between mb-margin">
@@ -144,9 +148,11 @@
                 <div>
                     <label class="block font-label-md text-label-md text-text-primary mb-1">Lokasi Rak Cellar</label>
                     <select name="lokasi" class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60">
-                        <option value="Gudang Utama" {{ old('lokasi', $barang->lokasi) == 'Gudang Utama' ? 'selected' : '' }}>Gudang Utama (Cellar B1)</option>
-                        <option value="Bar Speed Rail" {{ old('lokasi', $barang->lokasi) == 'Bar Speed Rail' ? 'selected' : '' }}>Bar Speed Rail (Counter A)</option>
-                        <option value="Back Bar Display" {{ old('lokasi', $barang->lokasi) == 'Back Bar Display' ? 'selected' : '' }}>Back Bar Display (VIP Lounge)</option>
+                        @foreach ($locations as $location)
+                            <option value="{{ $location }}" @selected(old('lokasi', $barang->lokasi) === $location)>
+                                {{ $location }}
+                            </option>
+                        @endforeach
                     </select>
                 </div>
             </div>

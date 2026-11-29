@@ -3,6 +3,11 @@
 @section('title', 'Dashboard | Smart WMS Minuman & Bar ERP')
 
 @section('content')
+@php
+    $warehouseSetting = \App\Models\WarehouseSetting::current();
+    $locations = (array) ($warehouseSetting->locations ?: \App\Models\WarehouseSetting::defaults()['locations']);
+    $mlPerPoint = (int) ($warehouseSetting->milliliters_per_point ?: 70);
+@endphp
 <div class="w-full px-4 md:px-6 py-6 md:py-8">
     <div class="flex flex-col w-full">
         <!-- Top Level Stats / Quick Ratio Banner -->
@@ -143,9 +148,11 @@
                             class="w-full h-10 px-3 pr-8 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary appearance-none focus:outline-none cursor-pointer"
                         >
                             <option value="">Semua Lokasi</option>
-                            <option value="Gudang Utama">Gudang Utama (Cellar B1)</option>
-                            <option value="Bar Speed Rail">Bar Speed Rail (Counter A)</option>
-                            <option value="Back Bar Display">Back Bar Display (VIP Lounge)</option>
+                            @foreach ($locations as $location)
+                                <option value="{{ $location }}" @selected(request('lokasi') === $location)>
+                                    {{ $location }}
+                                </option>
+                            @endforeach
                         </select>
                         <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-body-md text-text-muted">unfold_more</span>
                     </div>
@@ -385,7 +392,7 @@
                     </div>
                 </div>
                 <p class="font-body-sm text-body-sm text-text-secondary mt-space-sm">
-                    Untuk menjamin presisi inventory koktail craft, setiap <strong class="text-text-primary">700 ml setara dengan 10.0 Poin</strong> (1 Poin = 70 ml / single highball standard).
+                    Untuk menjamin presisi inventory koktail craft, setiap <strong class="text-text-primary">1 Poin setara dengan {{ $mlPerPoint }} ml</strong> sesuai pengaturan gudang.
                 </p>
                 <div class="grid grid-cols-3 gap-space-xs mt-space-md text-center">
                     <div class="bg-card-surface/70 rounded-lg p-space-xs border border-callout-warm-border/50">
@@ -624,9 +631,11 @@
                 <div>
                     <label class="block font-label-md text-label-md text-text-primary mb-1">Lokasi Rak Awal</label>
                     <select name="lokasi" class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/50 cursor-pointer">
-                        <option selected value="Gudang Utama">Gudang Utama</option>
-                        <option value="Bar Speed Rail">Bar Speed Rail</option>
-                        <option value="Back Bar Display">Back Bar Display</option>
+                        @foreach ($locations as $location)
+                            <option value="{{ $location }}" @selected(old('lokasi', $locations[0] ?? null) === $location)>
+                                {{ $location }}
+                            </option>
+                        @endforeach
                     </select>
                 </div>
                 <div>
@@ -637,7 +646,7 @@
                             class="w-full h-10 px-3 pr-10 bg-canvas-bg rounded-lg font-tabular-data text-body-sm text-text-primary focus:outline-none border border-border-subtle/50" 
                             min="1" 
                             type="number" 
-                            value="{{ old('stok_minimum', 3) }}"
+                            value="{{ old('stok_minimum', (int) ($warehouseSetting->default_stock_minimum ?: 3)) }}"
                         />
                         <span class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-text-muted">btl</span>
                     </div>
@@ -768,8 +777,9 @@
 
         function updateCalculations() {
             const vol = parseInt(volumeSelect ? volumeSelect.value : 700, 10);
+            const mlPerPoint = {{ $mlPerPoint }};
             if (pointsInput) {
-                pointsInput.value = (vol / 70).toFixed(1) + ' Poin';
+                pointsInput.value = (vol / mlPerPoint).toFixed(1) + ' Poin';
             }
 
             if (hppInput && costPerMlInput) {

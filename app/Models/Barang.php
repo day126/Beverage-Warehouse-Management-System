@@ -93,6 +93,14 @@ class Barang extends Model
             : 0.0;
     }
 
+    public function getIsCriticalAttribute(): bool
+    {
+        $threshold = (int) (WarehouseSetting::current()->critical_stock_threshold ?? 2);
+        $threshold = $threshold >= 0 ? $threshold : 2;
+
+        return $this->stok <= $threshold;
+    }
+
     /**
      * Saldo poin konversi (70ml = 1.0 poin).
      */
@@ -134,7 +142,7 @@ class Barang extends Model
         $stok = $this->stok ?? 0;
         $min = $this->stok_minimum ?? 3;
 
-        if ($stok <= 2) {
+        if ($this->is_critical) {
             return 'Kritis';
         }
 

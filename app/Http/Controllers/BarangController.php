@@ -6,6 +6,7 @@ use App\Models\Barang;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Models\TransaksiStok;
+use App\Models\WarehouseSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -41,10 +42,13 @@ class BarangController extends Controller
         }
 
         if ($request->filled('status')) {
+            $criticalThreshold = (int) (WarehouseSetting::current()->critical_stock_threshold ?? 2);
+            $criticalThreshold = $criticalThreshold >= 0 ? $criticalThreshold : 2;
+
             match (strtolower($request->string('status')->toString())) {
-                'aman' => $query->whereColumn('stok', '>', 'stok_minimum')->where('stok', '>', 2),
-                'hampir habis', 'menipis' => $query->whereColumn('stok', '<=', 'stok_minimum')->where('stok', '>', 2),
-                'kritis' => $query->where('stok', '<=', 2),
+                'aman' => $query->whereColumn('stok', '>', 'stok_minimum')->where('stok', '>', $criticalThreshold),
+                'hampir habis', 'menipis' => $query->whereColumn('stok', '<=', 'stok_minimum')->where('stok', '>', $criticalThreshold),
+                'kritis' => $query->where('stok', '<=', $criticalThreshold),
                 default => null,
             };
         }

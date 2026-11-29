@@ -3,6 +3,11 @@
 @section('title', 'Tambah Minuman | Smart WMS Minuman & Bar ERP')
 
 @section('content')
+@php
+    $warehouseSetting = \App\Models\WarehouseSetting::current();
+    $locations = (array) ($warehouseSetting->locations ?: \App\Models\WarehouseSetting::defaults()['locations']);
+    $mlPerPoint = (int) ($warehouseSetting->milliliters_per_point ?: 70);
+@endphp
 <div class="w-full max-w-4xl mx-auto px-margin py-margin">
     <!-- Header -->
     <div class="flex items-center justify-between mb-margin">
@@ -177,7 +182,7 @@
                             min="1"
                             class="w-full h-10 px-3 pr-10 bg-canvas-bg rounded-lg font-tabular-data text-body-sm text-text-primary focus:outline-none border border-border-subtle/60" 
                             type="number" 
-                            value="{{ old('stok_minimum', 3) }}"
+                            value="{{ old('stok_minimum', (int) ($warehouseSetting->default_stock_minimum ?: 3)) }}"
                         />
                         <span class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-text-muted">btl</span>
                     </div>
@@ -186,9 +191,11 @@
                 <div>
                     <label class="block font-label-md text-label-md text-text-primary mb-1">Lokasi Rak Awal</label>
                     <select name="lokasi" class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60">
-                        <option value="Gudang Utama" selected>Gudang Utama (Cellar B1)</option>
-                        <option value="Bar Speed Rail">Bar Speed Rail (Counter A)</option>
-                        <option value="Back Bar Display">Back Bar Display (VIP Lounge)</option>
+                        @foreach ($locations as $location)
+                            <option value="{{ $location }}" @selected(old('lokasi', $locations[0] ?? 'Gudang Utama') === $location)>
+                                {{ $location }}
+                            </option>
+                        @endforeach
                     </select>
                 </div>
             </div>
@@ -199,7 +206,7 @@
                 <div>
                     <span class="font-label-md text-label-md text-text-primary block font-semibold">Logika Poin Takaran Bar Standar</span>
                     <p class="font-body-sm text-body-sm text-text-secondary mt-0.5">
-                        Setiap <strong>700 ml</strong> setara dengan <strong>10 Poin</strong> (1 Shot 35ml = 0.5 pt, 1 Porsi 70ml = 1.0 pt).
+                        Setiap <strong>{{ $mlPerPoint }} ml</strong> setara dengan <strong>1 Poin</strong> berdasarkan pengaturan gudang.
                     </p>
                 </div>
             </div>
@@ -229,8 +236,9 @@
 
         function updateCalc() {
             const vol = parseInt(volSelect ? volSelect.value : 700, 10);
+            const mlPerPoint = {{ $mlPerPoint }};
             if (ptsInput) {
-                ptsInput.value = (vol / 70).toFixed(1) + ' Poin';
+                ptsInput.value = (vol / mlPerPoint).toFixed(1) + ' Poin';
             }
 
             if (hppInp && costPerMlInp) {
