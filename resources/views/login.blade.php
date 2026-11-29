@@ -105,6 +105,10 @@
                             </div>
                         </div>
 
+                        <div class="flex justify-end">
+                            <a href="{{ route('password.request') }}" class="text-sm text-emerald-700 hover:underline">Lupa Password?</a>
+                        </div>
+
                         <div class="pt-2">
                             <button
                                 type="submit"
