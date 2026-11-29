@@ -312,7 +312,7 @@
                                 <td class="py-3 px-3 text-right">
                                     <div class="inline-flex items-center justify-end gap-1">
                                         <span class="font-tabular-data text-tabular-data font-semibold {{ $status === 'Kritis' ? 'text-status-danger' : ($status === 'Hampir Habis' ? 'text-status-warning' : 'text-secondary') }}">
-                                            {{ $item->saldo_poin ?? round(($item->stok * 700)/70) }}
+                                            {{ $item->saldo_poin }}
                                         </span>
                                         <span class="font-label-sm text-label-sm text-text-muted">pts</span>
                                     </div>
@@ -803,15 +803,7 @@
         function updateCalculations() {
             const vol = parseInt(volumeSelect ? volumeSelect.value : 700, 10);
             if (pointsInput) {
-                if (vol === 700) {
-                    pointsInput.value = '10.0 Poin';
-                } else if (vol === 750) {
-                    pointsInput.value = '10.7 Poin';
-                } else if (vol === 1000) {
-                    pointsInput.value = '14.2 Poin';
-                } else {
-                    pointsInput.value = ((vol / 70) ).toFixed(1) + ' Poin';
-                }
+                pointsInput.value = (vol / 70).toFixed(1) + ' Poin';
             }
 
             if (hppInput && costPerMlInput) {

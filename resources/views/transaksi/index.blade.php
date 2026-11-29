@@ -79,38 +79,10 @@
                                 </td>
                             </tr>
                         @empty
-                            <!-- Sample Dummy Rows if empty -->
-                            <tr class="hover:bg-canvas-bg transition-colors">
-                                <td class="py-3 px-space-md font-tabular-data text-text-secondary">29 Apr 2025</td>
-                                <td class="py-3 px-3">
-                                    <span class="font-semibold text-text-primary">Absolut Vodka 700ml</span>
-                                    <span class="block font-tabular-data text-body-sm text-text-muted">SKU: VDK-ABS-01</span>
+                            <tr>
+                                <td colspan="7" class="py-8 text-center text-text-muted">
+                                    Belum ada transaksi tercatat.
                                 </td>
-                                <td class="py-3 px-3 text-center">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-safe-bg text-secondary font-label-sm text-label-sm font-medium">
-                                        <span class="material-symbols-outlined text-body-sm">arrow_downward</span> Masuk
-                                    </span>
-                                </td>
-                                <td class="py-3 px-3 text-right font-tabular-data font-bold text-secondary">+12 btl</td>
-                                <td class="py-3 px-3 text-text-secondary">PT. Multi Aneka Distribusi</td>
-                                <td class="py-3 px-3 font-tabular-data text-text-muted">PO-2025-0428</td>
-                                <td class="py-3 px-space-md text-text-secondary">Penerimaan batch bulanan</td>
-                            </tr>
-                            <tr class="hover:bg-canvas-bg transition-colors">
-                                <td class="py-3 px-space-md font-tabular-data text-text-secondary">29 Apr 2025</td>
-                                <td class="py-3 px-3">
-                                    <span class="font-semibold text-text-primary">Bombay Sapphire Gin 700ml</span>
-                                    <span class="block font-tabular-data text-body-sm text-text-muted">SKU: GIN-BMB-02</span>
-                                </td>
-                                <td class="py-3 px-3 text-center">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-warning-bg text-status-warning font-label-sm text-label-sm font-medium">
-                                        <span class="material-symbols-outlined text-body-sm">arrow_upward</span> Keluar
-                                    </span>
-                                </td>
-                                <td class="py-3 px-3 text-right font-tabular-data font-bold text-status-warning">-2 btl</td>
-                                <td class="py-3 px-3 text-text-secondary">Bar Speed Rail (Counter A)</td>
-                                <td class="py-3 px-3 font-tabular-data text-text-muted">REQ-0429-01</td>
-                                <td class="py-3 px-space-md text-text-secondary">Restock shift malam</td>
                             </tr>
                         @endforelse
                     </tbody>

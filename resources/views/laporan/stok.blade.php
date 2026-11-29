@@ -82,8 +82,8 @@
                                 <td class="py-3 px-3 text-text-secondary">{{ $item->lokasi ?: 'Belum ditentukan' }}</td>
                                 <td class="py-3 px-3 text-center font-tabular-data">{{ $item->ukuran_ml ?? 700 }} ml</td>
                                 <td class="py-3 px-3 text-right font-tabular-data font-semibold">{{ $item->stok }} btl</td>
-                                <td class="py-3 px-3 text-right font-tabular-data text-text-secondary">{{ number_format($item->volume_ml ?? ($item->stok * 700), 0, ',', '.') }} ml</td>
-                                <td class="py-3 px-3 text-right font-tabular-data font-semibold text-secondary">{{ $item->saldo_poin ?? round(($item->stok * 700)/70) }} pts</td>
+                                <td class="py-3 px-3 text-right font-tabular-data text-text-secondary">{{ number_format($item->volume_ml, 0, ',', '.') }} ml</td>
+                                <td class="py-3 px-3 text-right font-tabular-data font-semibold text-secondary">{{ $item->saldo_poin }} pts</td>
                                 <td class="py-3 px-3 text-right font-tabular-data">{{ $item->hpp !== null ? 'Rp ' . number_format((float) $item->hpp, 0, ',', '.') : 'Belum dicatat' }}</td>
                                 <td class="py-3 px-3 text-center">
                                     @if($status === 'Kritis')

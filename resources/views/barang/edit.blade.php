@@ -157,7 +157,7 @@
                 <div>
                     <span class="font-label-md text-label-md text-text-primary block font-semibold">Kalkulasi Otomatis Cellar Standard</span>
                     <p class="font-body-sm text-body-sm text-text-secondary mt-0.5">
-                        Ukuran botol standar <strong>{{ $barang->ukuran_ml ?? 700 }} ml</strong>. Total volume saat ini <strong>{{ number_format(($barang->stok ?? 0) * ($barang->ukuran_ml ?? 700), 0, ',', '.') }} ml</strong> setara dengan <strong>{{ round((($barang->stok ?? 0) * ($barang->ukuran_ml ?? 700))/70) }} Poin Valuasi</strong>.
+                        Ukuran botol standar <strong>{{ $barang->ukuran_ml ?? 700 }} ml</strong>. Total volume saat ini <strong>{{ number_format($barang->volume_ml, 0, ',', '.') }} ml</strong> setara dengan <strong>{{ number_format($barang->saldo_poin, 1, ',', '.') }} Poin Valuasi</strong>.
                     </p>
                 </div>
             </div>

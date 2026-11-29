@@ -81,11 +81,29 @@ class Barang extends Model
     }
 
     /**
+     * Poin untuk satu botol.
+     */
+    public function getPoinAttribute(): float
+    {
+        $mlPerPoint = (int) (WarehouseSetting::current()->milliliters_per_point ?? 70);
+        $mlPerPoint = $mlPerPoint > 0 ? $mlPerPoint : 70;
+
+        return $this->ukuran_ml > 0
+            ? round($this->ukuran_ml / $mlPerPoint, 1)
+            : 0.0;
+    }
+
+    /**
      * Saldo poin konversi (70ml = 1.0 poin).
      */
-    public function getSaldoPoinAttribute()
+    public function getSaldoPoinAttribute(): float
     {
-        return $this->ukuran_ml > 0 ? round(($this->volume_ml / 70), 1) : 0;
+        $mlPerPoint = (int) (WarehouseSetting::current()->milliliters_per_point ?? 70);
+        $mlPerPoint = $mlPerPoint > 0 ? $mlPerPoint : 70;
+
+        return $this->volume_ml > 0
+            ? round($this->volume_ml / $mlPerPoint, 1)
+            : 0.0;
     }
 
     /**

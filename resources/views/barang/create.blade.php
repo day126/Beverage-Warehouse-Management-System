@@ -230,10 +230,7 @@
         function updateCalc() {
             const vol = parseInt(volSelect ? volSelect.value : 700, 10);
             if (ptsInput) {
-                if (vol === 700) ptsInput.value = '10.0 Poin';
-                else if (vol === 750) ptsInput.value = '10.7 Poin';
-                else if (vol === 1000) ptsInput.value = '14.2 Poin';
-                else ptsInput.value = ((vol / 70)).toFixed(1) + ' Poin';
+                ptsInput.value = (vol / 70).toFixed(1) + ' Poin';
             }
 
             if (hppInp && costPerMlInp) {
