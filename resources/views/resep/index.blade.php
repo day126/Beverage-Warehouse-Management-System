@@ -58,11 +58,13 @@
                     </div>
                     <div class="flex shrink-0 gap-space-xs">
                         <a href="{{ route('resep.edit', $selectedRecipe) }}" class="rounded-lg border border-border-subtle px-3 py-2 font-label-sm text-label-sm text-text-secondary hover:bg-canvas-subtle">Edit</a>
-                        <form action="{{ route('resep.destroy', $selectedRecipe) }}" method="POST" onsubmit="return confirm('Hapus resep ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="rounded-lg border border-status-danger/30 px-3 py-2 font-label-sm text-label-sm text-status-danger hover:bg-status-danger-bg">Hapus</button>
-                        </form>
+                        @can('delete-master')
+                            <form action="{{ route('resep.destroy', $selectedRecipe) }}" method="POST" onsubmit="return confirm('Hapus resep ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="rounded-lg border border-status-danger/30 px-3 py-2 font-label-sm text-label-sm text-status-danger hover:bg-status-danger-bg">Hapus</button>
+                            </form>
+                        @endcan
                     </div>
                 </div>
 

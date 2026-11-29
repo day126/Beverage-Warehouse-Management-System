@@ -8,6 +8,7 @@ use App\Models\RecipeIngredient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -94,6 +95,8 @@ class ResepCocktailController extends Controller
 
     public function destroy(Recipe $recipe): RedirectResponse
     {
+        Gate::authorize('delete', $recipe);
+
         $recipe->delete();
 
         return redirect()->route('resep.index')->with('success', 'Resep berhasil dihapus.');

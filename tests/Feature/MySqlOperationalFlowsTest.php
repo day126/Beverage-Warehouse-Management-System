@@ -53,7 +53,7 @@ class MySqlOperationalFlowsTest extends TestCase
     public function test_mysql_inventory_and_operational_flows_use_the_live_schema(): void
     {
         $suffix = Str::upper(Str::random(8));
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user)
             ->post('/suppliers', [

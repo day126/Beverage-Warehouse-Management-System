@@ -14,8 +14,6 @@ use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-    private const ADMIN_EMAIL = 'admin@warehouse.com';
-
     public function index(Request $request): View
     {
         $isAdmin = $request->user()->can('manage-users');
@@ -80,13 +78,6 @@ class SettingsController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
         ]);
 
-        if (strcasecmp($user->email, self::ADMIN_EMAIL) === 0
-            && strcasecmp($data['email'], self::ADMIN_EMAIL) !== 0) {
-            return back()->withInput()->withErrors([
-                'email' => 'Email akun admin utama tidak dapat diubah karena digunakan untuk otorisasi administrator.',
-            ]);
-        }
-
         $user->update($data);
 
         return back()->with('success', 'Profil akun berhasil diperbarui.');
@@ -120,7 +111,7 @@ class SettingsController extends Controller
 
     public function updateUser(Request $request, User $user): RedirectResponse
     {
-        abort_if(strcasecmp($user->email, self::ADMIN_EMAIL) === 0, 403);
+        abort_if($user->isAdmin(), 403);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -139,8 +130,8 @@ class SettingsController extends Controller
 
     public function destroyUser(Request $request, User $user): RedirectResponse
     {
-        if ($user->is($request->user()) || strcasecmp($user->email, self::ADMIN_EMAIL) === 0) {
-            return back()->with('error', 'Akun admin utama dan akun yang sedang digunakan tidak dapat dihapus.');
+        if ($user->is($request->user()) || $user->isAdmin()) {
+            return back()->with('error', 'Akun admin dan akun yang sedang digunakan tidak dapat dihapus.');
         }
 
         if (StockOpname::query()->where('user_id', $user->id)->exists()

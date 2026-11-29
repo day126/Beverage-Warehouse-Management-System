@@ -28,8 +28,10 @@
 
     <div class="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Bagian pengaturan" class="flex gap-2 overflow-x-auto lg:sticky lg:top-24 lg:block lg:self-start">
-            <a href="#profil-gudang" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Profil gudang</a>
-            <a href="#operasional" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Parameter operasional</a>
+            @can('manage-settings')
+                <a href="#profil-gudang" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Profil gudang</a>
+                <a href="#operasional" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Parameter operasional</a>
+            @endcan
             <a href="#akun" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:mb-2 lg:block">Akun saya</a>
             @if($isAdmin)
                 <a href="#pengguna" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 lg:block">Pengguna</a>
@@ -37,6 +39,7 @@
         </nav>
 
         <div class="min-w-0 space-y-6">
+            @can('manage-settings')
             <section id="profil-gudang" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-100 px-5 py-4 md:px-6">
                     <h2 class="text-lg font-semibold text-slate-900">Profil gudang</h2>
@@ -75,6 +78,7 @@
                 </form>
             </section>
 
+            @can('manage-settings')
             <section id="operasional" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-100 px-5 py-4 md:px-6">
                     <h2 class="text-lg font-semibold text-slate-900">Parameter operasional</h2>
@@ -116,6 +120,8 @@
                     </div>
                 </form>
             </section>
+            @endcan
+            @endcan
 
             <section id="akun" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-100 px-5 py-4 md:px-6">

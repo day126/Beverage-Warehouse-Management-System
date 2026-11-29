@@ -8,6 +8,7 @@ use App\Models\Supplier;
 use App\Models\TransaksiStok;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -169,6 +170,9 @@ class BarangController extends Controller
 
     public function destroy(int $id)
     {
+        $barang = Barang::query()->findOrFail($id);
+        Gate::authorize('delete', $barang);
+
         $deleted = DB::transaction(function () use ($id) {
             $barang = Barang::query()->lockForUpdate()->findOrFail($id);
 

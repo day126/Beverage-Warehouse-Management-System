@@ -14,7 +14,7 @@ class SupplierTest extends TestCase
 
     public function test_supplier_can_be_created_updated_and_deleted(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user)
             ->post('/suppliers', [
@@ -61,7 +61,7 @@ class SupplierTest extends TestCase
 
     public function test_supplier_in_use_cannot_be_deleted(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->manager()->create();
         $supplier = Supplier::create(['name' => 'Referenced Supplier', 'is_active' => true]);
         $barang = Barang::create([
             'kode_barang' => 'SUP-REF',

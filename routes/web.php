@@ -46,8 +46,10 @@ Route::middleware('auth')->group(function () {
         [DashboardController::class, 'index']
     )->name('dashboard');
 
-    Route::get('/pengaturan', [SettingsController::class, 'index'])->name('settings.index');
-    Route::put('/pengaturan', [SettingsController::class, 'update'])->name('settings.update');
+    Route::get('/pengaturan', [SettingsController::class, 'index'])
+        ->middleware('can:manage-settings')->name('settings.index');
+    Route::put('/pengaturan', [SettingsController::class, 'update'])
+        ->middleware('can:manage-settings')->name('settings.update');
     Route::put('/pengaturan/profil-akun', [SettingsController::class, 'updateAccount'])->name('settings.account.update');
     Route::put('/pengaturan/kata-sandi', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
 
@@ -89,7 +91,7 @@ Route::middleware('auth')->group(function () {
     Route::delete(
         '/barang/{id}',
         [BarangController::class, 'destroy']
-    )->name('barang.destroy');
+    )->middleware('can:delete-master')->name('barang.destroy');
 
     // ====================
     // PERLU ORDER
@@ -113,7 +115,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/resep-cocktail', [ResepCocktailController::class, 'store'])->name('resep.store');
     Route::get('/resep-cocktail/{recipe}/edit', [ResepCocktailController::class, 'edit'])->name('resep.edit');
     Route::put('/resep-cocktail/{recipe}', [ResepCocktailController::class, 'update'])->name('resep.update');
-    Route::delete('/resep-cocktail/{recipe}', [ResepCocktailController::class, 'destroy'])->name('resep.destroy');
+    Route::delete('/resep-cocktail/{recipe}', [ResepCocktailController::class, 'destroy'])
+        ->middleware('can:delete-master')->name('resep.destroy');
 
     Route::get(
         '/resep',
@@ -124,7 +127,9 @@ Route::middleware('auth')->group(function () {
     // SUPPLIERS
     // ====================
 
-    Route::resource('suppliers', SupplierController::class)->except(['show']);
+    Route::resource('suppliers', SupplierController::class)->except(['show', 'destroy']);
+    Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])
+        ->middleware('can:delete-master')->name('suppliers.destroy');
 
     // ====================
     // STOCK OPNAME
@@ -132,7 +137,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/stock-opname', [StockOpnameController::class, 'index'])->name('stock-opname.index');
     Route::get('/stock-opname/create', [StockOpnameController::class, 'create'])->name('stock-opname.create');
-    Route::post('/stock-opname', [StockOpnameController::class, 'store'])->name('stock-opname.store');
+    Route::post('/stock-opname', [StockOpnameController::class, 'store'])
+        ->middleware('can:manage-operations')->name('stock-opname.store');
 
     // ====================
     // TRANSAKSI STOK
@@ -156,7 +162,7 @@ Route::middleware('auth')->group(function () {
     Route::post(
         '/transaksi/masuk',
         [TransaksiStokController::class, 'storeMasuk']
-    )->name('transaksi.masuk.store');
+    )->middleware('can:manage-operations')->name('transaksi.masuk.store');
 
     // ====================
     // BARANG KELUAR
@@ -170,7 +176,7 @@ Route::middleware('auth')->group(function () {
     Route::post(
         '/transaksi/keluar',
         [TransaksiStokController::class, 'storeKeluar']
-    )->name('transaksi.keluar.store');
+    )->middleware('can:manage-operations')->name('transaksi.keluar.store');
 
     // ====================
     // PURCHASE ORDER
@@ -179,7 +185,7 @@ Route::middleware('auth')->group(function () {
     Route::post(
         '/purchase-orders',
         [PurchaseOrderController::class, 'store']
-    )->name('purchase-orders.store');
+    )->middleware('can:manage-operations')->name('purchase-orders.store');
 
     Route::get(
         '/purchase-orders/csv',

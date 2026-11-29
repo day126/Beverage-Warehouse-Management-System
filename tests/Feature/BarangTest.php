@@ -16,7 +16,7 @@ class BarangTest extends TestCase
 
     public function test_barang_create_persists_metadata_with_zero_opening_stock(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user)->post('/barang', [
             'nama_barang' => 'House Gin 700ml',
@@ -145,7 +145,7 @@ class BarangTest extends TestCase
 
     public function test_barang_without_history_can_be_deleted(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $barang = $this->createBarang('GIN-DELETE', 'Temporary Gin', 'Spirits');
 
         $this->actingAs($user)
@@ -158,7 +158,7 @@ class BarangTest extends TestCase
 
     public function test_barang_with_stock_cannot_be_deleted_without_transaction_history(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->manager()->create();
         $barang = $this->createBarang('GIN-STOCK', 'Stocked Gin', 'Spirits', 4);
 
         $this->actingAs($user)
@@ -172,7 +172,7 @@ class BarangTest extends TestCase
 
     public function test_barang_with_transaction_history_cannot_be_deleted(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $barang = $this->createBarang('GIN-HISTORY', 'Tracked Gin', 'Spirits', 2);
         TransaksiStok::create([
             'barang_id' => $barang->id,

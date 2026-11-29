@@ -6,6 +6,7 @@ use App\Models\Supplier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -47,6 +48,8 @@ class SupplierController extends Controller
 
     public function destroy(Supplier $supplier): RedirectResponse
     {
+        Gate::authorize('delete', $supplier);
+
         $deleted = DB::transaction(function () use ($supplier) {
             $lockedSupplier = Supplier::query()->lockForUpdate()->findOrFail($supplier->id);
 

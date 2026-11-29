@@ -67,7 +67,7 @@ class RecipeTest extends TestCase
 
     public function test_recipe_can_be_updated_and_deleted(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $barang = $this->createBarang('CRUD-RCP', 'Recipe CRUD Ingredient', 700000);
         $recipe = Recipe::create([
             'code' => 'RCP-CRUD',
@@ -110,7 +110,7 @@ class RecipeTest extends TestCase
 
     public function test_recipe_catalog_has_no_sample_recipes_when_database_is_empty(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->admin()->create())
             ->get('/resep-cocktail')
             ->assertOk()
             ->assertSee('Belum ada resep')

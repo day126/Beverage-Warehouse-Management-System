@@ -51,11 +51,13 @@
                             <td class="px-space-md py-3 text-right">
                                 <div class="inline-flex items-center gap-space-xs">
                                     <a href="{{ route('suppliers.edit', $supplier) }}" class="rounded-lg border border-border-subtle px-3 py-1.5 font-label-sm text-label-sm text-text-secondary hover:bg-canvas-subtle">Edit</a>
-                                    <form action="{{ route('suppliers.destroy', $supplier) }}" method="POST" onsubmit="return confirm('Hapus supplier ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="rounded-lg border border-status-danger/30 px-3 py-1.5 font-label-sm text-label-sm text-status-danger hover:bg-status-danger-bg" type="submit">Hapus</button>
-                                    </form>
+                                    @can('delete-master')
+                                        <form action="{{ route('suppliers.destroy', $supplier) }}" method="POST" onsubmit="return confirm('Hapus supplier ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="rounded-lg border border-status-danger/30 px-3 py-1.5 font-label-sm text-label-sm text-status-danger hover:bg-status-danger-bg" type="submit">Hapus</button>
+                                        </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>
