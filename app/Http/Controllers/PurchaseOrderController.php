@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
+use App\Support\CsvSanitizer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -80,7 +81,7 @@ class PurchaseOrderController extends Controller
             // BOM UTF-8 supaya terbaca baik di Excel
             fwrite($handle, "\xEF\xBB\xBF");
 
-            fputcsv($handle, [
+            fputcsv($handle, CsvSanitizer::sanitizeRow([
                 'Tanggal Pesan',
                 'Kode',
                 'Nama Barang',
@@ -89,11 +90,11 @@ class PurchaseOrderController extends Controller
                 'Supplier',
                 'Catatan',
                 'Status',
-            ]);
+            ]));
 
             foreach ($purchaseOrders as $order) {
 
-                fputcsv($handle, [
+                fputcsv($handle, CsvSanitizer::sanitizeRow([
                     $order->tanggal_pesan,
                     $order->barang->kode_barang ?? '-',
                     $order->barang->nama_barang ?? '-',
@@ -102,7 +103,7 @@ class PurchaseOrderController extends Controller
                     $order->supplier ?? '-',
                     $order->catatan ?? '-',
                     $order->status,
-                ]);
+                ]));
             }
 
             fclose($handle);
@@ -132,7 +133,7 @@ class PurchaseOrderController extends Controller
             // BOM UTF-8 supaya karakter terbaca baik di Excel
             fwrite($handle, "\xEF\xBB\xBF");
 
-            fputcsv($handle, [
+            fputcsv($handle, CsvSanitizer::sanitizeRow([
                 'Kode',
                 'Nama Barang',
                 'Satuan',
@@ -140,7 +141,7 @@ class PurchaseOrderController extends Controller
                 'Stok Minimum',
                 'Jumlah Perlu Diorder',
                 'Status',
-            ]);
+            ]));
 
             foreach ($barangs as $barang) {
 
@@ -149,7 +150,7 @@ class PurchaseOrderController extends Controller
                     $barang->stok_minimum - $barang->stok
                 );
 
-                fputcsv($handle, [
+                fputcsv($handle, CsvSanitizer::sanitizeRow([
                     $barang->kode_barang,
                     $barang->nama_barang,
                     $barang->satuan,
@@ -157,7 +158,7 @@ class PurchaseOrderController extends Controller
                     $barang->stok_minimum,
                     $kebutuhanOrder,
                     'Perlu Order',
-                ]);
+                ]));
             }
 
             fclose($handle);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Barang;
 use App\Models\TransaksiStok;
+use App\Support\CsvSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -229,7 +230,7 @@ class LaporanController extends Controller
 
             $handle = fopen('php://output', 'w');
 
-            fputcsv($handle, [
+            fputcsv($handle, CsvSanitizer::sanitizeRow([
                 'Tanggal',
                 'Tipe',
                 'Kode',
@@ -240,7 +241,7 @@ class LaporanController extends Controller
                 'Dari / Divisi',
                 'Supplier / Diambil Oleh',
                 'Catatan',
-            ]);
+            ]));
 
             foreach ($transaksis as $transaksi) {
 
@@ -275,7 +276,7 @@ class LaporanController extends Controller
                     $dariDivisi = trim($match[1]);
                 }
 
-                fputcsv($handle, [
+                fputcsv($handle, CsvSanitizer::sanitizeRow([
                     $transaksi->tanggal,
                     ucfirst($transaksi->jenis),
                     $transaksi->barang->kode_barang ?? '-',
@@ -286,7 +287,7 @@ class LaporanController extends Controller
                     $dariDivisi,
                     $supplier ?: $diambilOleh,
                     $keterangan,
-                ]);
+                ]));
             }
 
             fclose($handle);
@@ -309,7 +310,7 @@ class LaporanController extends Controller
 
             $handle = fopen('php://output', 'w');
 
-            fputcsv($handle, [
+            fputcsv($handle, CsvSanitizer::sanitizeRow([
                 'Tanggal',
                 'Tipe',
                 'Kode',
@@ -320,7 +321,7 @@ class LaporanController extends Controller
                 'Dari / Divisi',
                 'Supplier / Diambil Oleh',
                 'Catatan',
-            ]);
+            ]));
 
             foreach ($transaksis as $transaksi) {
 
@@ -354,7 +355,7 @@ class LaporanController extends Controller
                     $divisi = trim($match[1]);
                 }
 
-                fputcsv($handle, [
+                fputcsv($handle, CsvSanitizer::sanitizeRow([
                     $transaksi->tanggal,
                     ucfirst($transaksi->jenis),
                     $transaksi->barang->kode_barang ?? '-',
@@ -365,7 +366,7 @@ class LaporanController extends Controller
                     $divisi,
                     $supplier ?: $diambilOleh,
                     $keterangan,
-                ]);
+                ]));
             }
 
             fclose($handle);
