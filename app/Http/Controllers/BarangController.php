@@ -3,23 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
-use App\Models\PurchaseOrder;
-use App\Models\Supplier;
 use App\Models\TransaksiStok;
-use App\Models\WarehouseSetting;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class BarangController extends Controller
 {
-    public function index(Request $request)
+    /**
+     * Periksa Stock: daftar barang beserta sisa stok.
+     */
+    public function index(Request $request): View
     {
-        $inventory = Barang::query();
-        $query = clone $inventory;
+        $query = Barang::query();
 
         if ($request->filled('search')) {
             $search = $request->string('search')->trim()->toString();
@@ -42,182 +44,181 @@ class BarangController extends Controller
         }
 
         if ($request->filled('status')) {
-            $criticalThreshold = (int) (WarehouseSetting::current()->critical_stock_threshold ?? 2);
-            $criticalThreshold = $criticalThreshold >= 0 ? $criticalThreshold : 2;
+            $threshold = Barang::CRITICAL_STOCK_THRESHOLD;
 
             match (strtolower($request->string('status')->toString())) {
-                'aman' => $query->whereColumn('stok', '>', 'stok_minimum')->where('stok', '>', $criticalThreshold),
-                'hampir habis', 'menipis' => $query->whereColumn('stok', '<=', 'stok_minimum')->where('stok', '>', $criticalThreshold),
-                'kritis' => $query->where('stok', '<=', $criticalThreshold),
+                'aman' => $query->whereColumn('stok', '>', 'stok_minimum')->where('stok', '>', $threshold),
+                'hampir habis', 'menipis' => $query->whereColumn('stok', '<=', 'stok_minimum')->where('stok', '>', $threshold),
+                'butuh-restock' => $query->where(fn ($query) => $query->whereColumn('stok', '<=', 'stok_minimum')->orWhere('stok', '<=', $threshold))->where('stok', '>=', 0),
+                'kritis' => $query->where('stok', '<=', $threshold),
                 default => null,
             };
         }
 
         $barangs = $query->latest()->paginate(50)->withQueryString();
-        $allBarangs = $inventory->get();
-        $totalBotol = $allBarangs->sum('stok');
-        $totalVolume = $allBarangs->sum('volume_ml');
-        $totalPoin = $allBarangs->sum('saldo_poin');
-        $totalNilai = $allBarangs->sum(fn (Barang $barang) => $barang->stok * $barang->hpp);
-        $menjelangParCount = $allBarangs->filter(fn (Barang $barang) => $barang->stok <= $barang->stok_minimum)->count();
-        $totalBarang = $allBarangs->count();
-        $stokPerLokasi = $allBarangs
-            ->groupBy(fn (Barang $barang) => $barang->lokasi ?: 'Belum ditentukan')
-            ->map(fn ($items, string $lokasi) => ['lokasi' => $lokasi, 'jumlah' => $items->sum('stok')])
-            ->sortByDesc('jumlah')
-            ->values();
-        $barangPerluRestock = $allBarangs
-            ->filter(fn (Barang $barang) => $barang->stok <= $barang->stok_minimum)
-            ->sortBy('stok')
-            ->take(5);
-        $totalBarangMasuk = TransaksiStok::where('jenis', 'masuk')->sum('jumlah');
-        $totalBarangKeluar = TransaksiStok::where('jenis', 'keluar')->sum('jumlah');
+        $kategoris = Barang::query()->whereNotNull('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
 
-        return view('barang.index', compact(
-            'barangs',
-            'totalBarang',
-            'totalBotol',
-            'totalVolume',
-            'totalPoin',
-            'totalNilai',
-            'menjelangParCount',
-            'stokPerLokasi',
-            'barangPerluRestock',
-            'totalBarangMasuk',
-            'totalBarangKeluar'
-        ));
+        $jumlahMenipis = Barang::query()
+            ->where(fn ($query) => $query->whereColumn('stok', '<=', 'stok_minimum')->orWhere('stok', '<=', Barang::CRITICAL_STOCK_THRESHOLD))
+            ->count();
+
+        return view('barang.index', compact('barangs', 'kategoris', 'jumlahMenipis'));
     }
 
-    public function create()
+    public function create(): View
     {
         return view('barang.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'kode_barang' => ['nullable', 'string', 'max:255', 'unique:barangs,kode_barang'],
-            'nama_barang' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', 'max:255'],
-            'satuan' => ['nullable', 'string', 'max:50'],
-            'stok_minimum' => ['required', 'integer', 'min:0'],
-            'lokasi' => ['nullable', 'string', 'max:255'],
-            'keterangan' => ['nullable', 'string', 'max:5000'],
-            'ukuran_ml' => ['required', 'integer', 'min:1', 'max:100000'],
-            'hpp' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
-            'supplier' => ['nullable', 'string', 'max:255'],
+            ...$this->commonRules(),
         ]);
 
-        if (! $this->extendedInventorySchemaReady()) {
-            return back()->withInput()->withErrors([
-                'database' => 'Skema database belum mendukung ukuran, HPP, dan supplier. Data barang belum disimpan; migrasi inventaris perlu diterapkan oleh administrator.',
-            ]);
-        }
-
-        $data['kode_barang'] = $data['kode_barang'] ?: $this->generateCode($data['kategori'], $data['nama_barang']);
+        $automaticCode = empty($data['kode_barang']);
         $data['satuan'] = ($data['satuan'] ?? null) ?: 'Botol';
-        $data['stok'] = 0;
 
-        Barang::create($data);
+        do {
+            if ($automaticCode) {
+                $data['kode_barang'] = $this->generateCode($data['kategori'], $data['nama_barang'], (int) $data['ukuran_ml']);
+            }
 
-        return redirect('/barang')->with('success', 'Barang berhasil ditambahkan ke inventaris.');
+            try {
+                DB::transaction(function () use ($data, $request) {
+                    $barang = Barang::create($data);
+
+                    if ($barang->stok > 0) {
+                        TransaksiStok::create([
+                            'barang_id' => $barang->id,
+                            'user_id' => $request->user()->id,
+                            'jenis' => 'masuk',
+                            'jumlah' => $barang->stok,
+                            'tanggal' => now()->toDateString(),
+                            'referensi' => 'STOK-AWAL',
+                            'keterangan' => 'Barang baru ditambahkan (stok awal)',
+                        ]);
+                    }
+                });
+                break;
+            } catch (UniqueConstraintViolationException $exception) {
+                if (! $automaticCode || ! Barang::withTrashed()->where('kode_barang', $data['kode_barang'])->exists()) {
+                    throw $exception;
+                }
+            }
+        } while (true);
+
+        return redirect()->route('kelola-barang.index')->with('success', 'Minuman berhasil ditambahkan dan tercatat di riwayat transaksi.');
     }
 
-    public function edit(int $id)
+    public function edit(Barang $barang): View
     {
-        $barang = Barang::findOrFail($id);
-
         return view('barang.edit', compact('barang'));
     }
 
-    public function update(Request $request, int $id)
+    public function update(Request $request, Barang $barang): RedirectResponse
     {
-        $barang = Barang::findOrFail($id);
-
         $data = $request->validate([
             'kode_barang' => ['required', 'string', 'max:255', Rule::unique('barangs', 'kode_barang')->ignore($barang->id)],
-            'nama_barang' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', 'max:255'],
-            'satuan' => ['nullable', 'string', 'max:50'],
-            'stok_minimum' => ['required', 'integer', 'min:0'],
-            'lokasi' => ['nullable', 'string', 'max:255'],
-            'keterangan' => ['nullable', 'string', 'max:5000'],
-            'ukuran_ml' => ['required', 'integer', 'min:1', 'max:100000'],
-            'hpp' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
-            'supplier' => ['nullable', 'string', 'max:255'],
+            ...$this->commonRules(),
         ]);
 
         $data['satuan'] = ($data['satuan'] ?? null) ?: 'Botol';
-
-        if (! $this->extendedInventorySchemaReady()) {
-            return back()->withInput()->withErrors([
-                'database' => 'Skema database belum mendukung ukuran, HPP, dan supplier. Data barang belum disimpan; migrasi inventaris perlu diterapkan oleh administrator.',
-            ]);
-        }
+        unset($data['stok']);
 
         $barang->update($data);
 
-        return redirect('/barang')->with('success', 'Data barang berhasil diperbarui.');
+        return redirect()->route('kelola-barang.index')->with('success', 'Data minuman berhasil diperbarui.');
     }
 
-    public function monitoring()
+    /**
+     * Kelola Barang: daftar master barang beserta aksi tambah, ubah, hapus.
+     */
+    public function manage(Request $request): View
     {
-        $barangs = Barang::query()->orderBy('nama_barang')->get();
-        $suppliers = Supplier::query()->where('is_active', true)->orderBy('name')->get();
-        $purchaseOrders = PurchaseOrder::with('barang')
-            ->latest('tanggal_pesan')
-            ->latest()
-            ->paginate(50)
-            ->withQueryString();
+        $query = Barang::query();
 
-        return view('barang.monitoring', compact('barangs', 'purchaseOrders', 'suppliers'));
+        if ($request->filled('search')) {
+            $search = $request->string('search')->trim()->toString();
+
+            $query->where(function ($query) use ($search) {
+                $query->where('kode_barang', 'like', "%{$search}%")
+                    ->orWhere('nama_barang', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%");
+            });
+        }
+
+        $barangs = $query->orderBy('nama_barang')->paginate(25)->withQueryString();
+
+        return view('barang.kelola', compact('barangs'));
     }
 
-    public function destroy(int $id)
+    public function destroy(Barang $barang): RedirectResponse
     {
-        $barang = Barang::query()->findOrFail($id);
         Gate::authorize('delete', $barang);
 
-        $deleted = DB::transaction(function () use ($id) {
-            $barang = Barang::query()->lockForUpdate()->findOrFail($id);
+        $deleted = DB::transaction(function () use ($barang) {
+            $locked = Barang::query()->lockForUpdate()->findOrFail($barang->id);
 
-            if ($barang->stok > 0
-                || $barang->transaksiStoks()->exists()
-                || $barang->purchaseOrders()->exists()
-                || $barang->stockOpnames()->exists()
-                || $barang->recipeIngredients()->exists()) {
+            if ($locked->stok > 0) {
                 return false;
             }
 
-            $barang->delete();
+            $locked->delete();
 
             return true;
         });
 
         if (! $deleted) {
-            return redirect('/barang')->with('error', 'Barang tidak dapat dihapus karena stok masih tersedia atau barang masih digunakan pada transaksi, purchase order, stock opname, atau resep.');
+            return redirect()->route('kelola-barang.index')
+                ->with('error', 'Minuman tidak dapat dihapus karena stok masih tersedia. Keluarkan seluruh stok terlebih dahulu.');
         }
 
-        return redirect('/barang')->with('success', 'Barang berhasil dihapus dari inventaris.');
+        return redirect()->route('kelola-barang.index')->with('success', 'Minuman berhasil dihapus. Riwayat transaksinya tetap disimpan.');
     }
 
-    private function generateCode(string $category, string $name): string
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    private function commonRules(): array
     {
-        do {
-            $code = Str::upper(substr(Str::slug($category, ''), 0, 3))
-                .'-'
-                .Str::upper(substr(Str::slug($name, ''), 0, 3))
-                .'-'
-                .Str::upper(Str::random(6));
-        } while (Barang::where('kode_barang', $code)->exists());
-
-        return $code;
+        return [
+            'nama_barang' => ['required', 'string', 'max:255'],
+            'kategori' => ['required', 'string', 'max:255'],
+            'satuan' => ['nullable', 'string', 'max:50'],
+            'stok' => ['required', 'integer', 'min:0', 'max:2147483647'],
+            'stok_minimum' => ['required', 'integer', 'min:0'],
+            'lokasi' => ['nullable', 'string', 'max:255'],
+            'keterangan' => ['nullable', 'string', 'max:5000'],
+            'ukuran_ml' => ['required', 'integer', 'min:1', 'max:100000'],
+        ];
     }
 
-    private function extendedInventorySchemaReady(): bool
+    private function generateCode(string $category, string $name, int $sizeMl): string
     {
-        return Schema::hasColumn('barangs', 'ukuran_ml')
-            && Schema::hasColumn('barangs', 'hpp')
-            && Schema::hasColumn('barangs', 'supplier');
+        $prefix = Str::upper(substr(Str::slug($category, ''), 0, 3))
+            .'-'.Str::upper(substr(Str::slug($name, ''), 0, 3))
+            .'-'.$sizeMl.'ML-';
+
+        $usedCodes = Barang::withTrashed()
+            ->where('kode_barang', 'like', $prefix.'%')
+            ->pluck('kode_barang')
+            ->mapWithKeys(fn (string $code): array => [strtoupper($code) => true])
+            ->all();
+
+        for ($first = 0; $first < 26; $first++) {
+            for ($second = 0; $second < 26; $second++) {
+                $code = $prefix.chr(65 + $first).chr(65 + $second);
+
+                if (! isset($usedCodes[$code])) {
+                    return $code;
+                }
+            }
+        }
+
+        throw ValidationException::withMessages([
+            'kode_barang' => 'Kombinasi SKU otomatis untuk kategori, nama, dan ukuran ini sudah habis. Isi kode SKU secara manual.',
+        ]);
     }
 }

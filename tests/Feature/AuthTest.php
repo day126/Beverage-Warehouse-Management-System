@@ -11,6 +11,11 @@ class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_a_guest_visiting_the_dashboard_is_redirected_to_login(): void
+    {
+        $this->get('/')->assertRedirect('/login');
+    }
+
     public function test_admin_username_logs_in_with_the_configured_password(): void
     {
         $user = User::factory()->create([

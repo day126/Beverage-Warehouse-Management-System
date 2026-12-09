@@ -2,423 +2,137 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateStokFisikRequest;
 use App\Models\Barang;
-use App\Models\TransaksiStok;
-use App\Models\WarehouseSetting;
 use App\Support\CsvSanitizer;
+use App\Support\LaporanBuilder;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanController extends Controller
 {
-    public function exportPdfStok(): StreamedResponse
+    public function index(): View
     {
-        $barangs = Barang::orderBy('nama_barang')->get();
-        $setting = WarehouseSetting::current();
+        $types = collect(LaporanBuilder::TYPES)
+            ->filter(fn (array $meta, string $type) => Gate::allows('view-laporan', $type));
 
-        $pdf = Pdf::loadView('laporan.pdf-stok', compact('barangs', 'setting'));
-
-        return response()->streamDownload(
-            fn () => print ($pdf->output()),
-            'laporan-stok.pdf',
-            ['Content-Type' => 'application/pdf']
-        );
+        return view('laporan.index', compact('types'));
     }
 
-    public function exportPdfTransaksi(Request $request): StreamedResponse
+    public function show(Request $request, string $type): View|StreamedResponse|Response
     {
-        $filters = $request->validate([
-            'bulan' => ['nullable', 'integer', 'between:1,12'],
-            'tahun' => ['nullable', 'integer', 'between:2000,2100'],
-            'jenis' => ['nullable', 'in:masuk,keluar'],
-        ]);
+        abort_unless(isset(LaporanBuilder::TYPES[$type]), 404);
+        Gate::authorize('view-laporan', $type);
 
-        $query = TransaksiStok::with(['barang', 'supplier'])
-            ->when(! empty($filters['bulan']), fn ($q) => $q->whereMonth('tanggal', $filters['bulan']))
-            ->when(! empty($filters['tahun']), fn ($q) => $q->whereYear('tanggal', $filters['tahun']))
-            ->when(! empty($filters['jenis']), fn ($q) => $q->where('jenis', $filters['jenis']))
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id');
-
-        $transaksis = $query->get();
-        $setting = WarehouseSetting::current();
-        $pdf = Pdf::loadView('laporan.pdf-transaksi', compact('transaksis', 'setting', 'filters'));
-
-        return response()->streamDownload(
-            fn () => print ($pdf->output()),
-            'laporan-transaksi.pdf',
-            ['Content-Type' => 'application/pdf']
-        );
-    }
-
-    public function stok()
-    {
-        $barangs = Barang::orderBy('nama_barang')->get();
-        $totalBotol = $barangs->sum('stok');
-        $totalVolume = $barangs->sum('volume_ml');
-        $totalNilai = $barangs->sum(fn (Barang $barang) => $barang->stok * $barang->hpp);
-
-        return view('laporan.stok', compact('barangs', 'totalBotol', 'totalVolume', 'totalNilai'));
-    }
-
-    public function transaksi(Request $request)
-    {
-        $filters = $request->validate([
-            'bulan' => ['nullable', 'integer', 'between:1,12'],
-            'tahun' => ['nullable', 'integer', 'between:2000,2100'],
-            'jenis' => ['nullable', 'in:masuk,keluar'],
-        ]);
-        $bulan = $filters['bulan'] ?? date('m');
-        $tahun = $filters['tahun'] ?? date('Y');
-
-        /*
-        |--------------------------------------------------------------------------
-        | Ambil transaksi berdasarkan bulan yang dipilih
-        |--------------------------------------------------------------------------
-        */
-
-        $query = TransaksiStok::with(['barang', 'supplier'])
-            ->whereMonth('tanggal', $bulan)
-            ->whereYear('tanggal', $tahun);
-
-        if (! empty($filters['jenis'])) {
-            $query->where('jenis', $filters['jenis']);
+        if ($type === 'kartu-stok') {
+            $request->validate(['barang_id' => ['nullable', 'integer', 'min:1', 'exists:barangs,id']]);
         }
 
-        $transaksis = $query
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id')
-            ->paginate(100)
-            ->withQueryString();
+        $filters = LaporanBuilder::filters($request);
+        if ($type === 'bulanan') {
+            $validated = $request->validate([
+                'bulan' => ['sometimes', 'required', 'date_format:Y-m', 'after_or_equal:1000-01', 'before_or_equal:9998-12'],
+            ]);
+            $month = Carbon::createFromFormat('!Y-m', $validated['bulan'] ?? now()->format('Y-m'));
+            $filters['start'] = $month->copy()->startOfMonth()->toDateString();
+            $filters['end'] = $month->copy()->endOfMonth()->toDateString();
+        }
+        $report = LaporanBuilder::build($type, $filters);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Ringkasan
-        |--------------------------------------------------------------------------
-        */
-
-        $totalTransaksi = $transaksis->count();
-
-        $totalMasuk = $transaksis
-            ->where('jenis', 'masuk')
-            ->sum('jumlah');
-
-        $totalKeluar = $transaksis
-            ->where('jenis', 'keluar')
-            ->sum('jumlah');
-
-        /*
-        |--------------------------------------------------------------------------
-        | Barang paling banyak masuk
-        |--------------------------------------------------------------------------
-        */
-
-        $barangPalingBanyakMasuk = $transaksis
-            ->where('jenis', 'masuk')
-            ->groupBy('barang_id')
-            ->map(function ($items) {
-                $first = $items->first();
-
-                return [
-                    'nama' => $first->barang->nama_barang ?? '-',
-                    'jumlah' => $items->sum('jumlah'),
-                    'satuan' => $first->barang->satuan ?? '-',
-                ];
-            })
-            ->sortByDesc('jumlah')
-            ->first();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Barang paling banyak keluar
-        |--------------------------------------------------------------------------
-        */
-
-        $barangPalingBanyakKeluar = $transaksis
-            ->where('jenis', 'keluar')
-            ->groupBy('barang_id')
-            ->map(function ($items) {
-                $first = $items->first();
-
-                return [
-                    'nama' => $first->barang->nama_barang ?? '-',
-                    'jumlah' => $items->sum('jumlah'),
-                    'satuan' => $first->barang->satuan ?? '-',
-                ];
-            })
-            ->sortByDesc('jumlah')
-            ->first();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Paling sering mengambil barang
-        |--------------------------------------------------------------------------
-        |
-        | Saat ini nama "Diambil Oleh" tersimpan di kolom keterangan.
-        |
-        */
-
-        $pengambil = $transaksis
-            ->where('jenis', 'keluar')
-            ->map(function ($transaksi) {
-
-                $keterangan = $transaksi->keterangan ?? '';
-
-                if (preg_match(
-                    '/Diambil Oleh:\s*([^|]+)/i',
-                    $keterangan,
-                    $match
-                )) {
-                    return trim($match[1]);
-                }
-
-                return null;
-            })
-            ->filter()
-            ->countBy();
-
-        $palingSeringMengambil = $pengambil
-            ->sortDesc()
-            ->keys()
-            ->first();
-
-        $jumlahPengambilan = $palingSeringMengambil
-            ? $pengambil[$palingSeringMengambil]
-            : 0;
-
-        /*
-        |--------------------------------------------------------------------------
-        | Barang tidak bergerak bulan ini
-        |--------------------------------------------------------------------------
-        */
-
-        $barangBergerakIds = $transaksis
-            ->pluck('barang_id')
-            ->unique();
-
-        $barangTidakBergerak = Barang::where('stok', '>', 0)
-            ->whereNotIn('id', $barangBergerakIds)
-            ->orderBy('nama_barang')
-            ->get();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Tahun transaksi
-        |--------------------------------------------------------------------------
-        */
-
-        $yearExpression = DB::connection()->getDriverName() === 'sqlite'
-            ? "strftime('%Y', tanggal)"
-            : 'YEAR(tanggal)';
-        $tahunTransaksi = TransaksiStok::selectRaw("{$yearExpression} as tahun")
-            ->distinct()
-            ->orderByDesc('tahun')
-            ->pluck('tahun')
-            ->toArray();
-
-        $tahunSekarang = date('Y');
-
-        if (! in_array($tahunSekarang, $tahunTransaksi)) {
-            array_unshift($tahunTransaksi, $tahunSekarang);
+        $export = $request->query('export');
+        if (in_array($export, ['csv', 'pdf'], true)) {
+            Gate::authorize('export-laporan');
         }
 
-        return view('laporan.transaksi', compact(
-            'transaksis',
-            'totalTransaksi',
-            'totalMasuk',
-            'totalKeluar',
-            'tahunTransaksi',
-            'bulan',
-            'tahun',
-            'barangPalingBanyakMasuk',
-            'barangPalingBanyakKeluar',
-            'palingSeringMengambil',
-            'jumlahPengambilan',
-            'barangTidakBergerak'
-        ));
-    }
+        if ($export === 'csv') {
+            return $this->csv($type, $report, $filters);
+        }
+        if ($export === 'pdf') {
+            return $this->pdf($type, $report, $filters);
+        }
 
-    /*
-    |--------------------------------------------------------------------------
-    | CSV Bulan Ini
-    |--------------------------------------------------------------------------
-    */
-
-    public function exportCsvBulan(Request $request): StreamedResponse
-    {
-        $filters = $request->validate([
-            'bulan' => ['nullable', 'integer', 'between:1,12'],
-            'tahun' => ['nullable', 'integer', 'between:2000,2100'],
-        ]);
-        $bulan = $filters['bulan'] ?? date('m');
-        $tahun = $filters['tahun'] ?? date('Y');
-
-        $query = TransaksiStok::with(['barang', 'supplier'])
-            ->whereMonth('tanggal', $bulan)
-            ->whereYear('tanggal', $tahun)
-            ->orderBy('tanggal');
-
-        $namaBulan = date('F', mktime(0, 0, 0, $bulan, 1));
-
-        $filename = 'laporan-transaksi-'.
-            strtolower($namaBulan).
-            '-'.
-            $tahun.
-            '.csv';
-
-        return response()->streamDownload(function () use ($query) {
-
-            $handle = fopen('php://output', 'w');
-
-            fputcsv($handle, CsvSanitizer::sanitizeRow([
-                'Tanggal',
-                'Tipe',
-                'Kode',
-                'Nama Barang',
-                'Jumlah',
-                'Satuan',
-                'Harga/Nilai',
-                'Dari / Divisi',
-                'Supplier / Diambil Oleh',
-                'Catatan',
-            ]));
-
-            $query->chunk(500, function ($transaksis) use ($handle) {
-                foreach ($transaksis as $transaksi) {
-
-                    $keterangan = $transaksi->keterangan ?? '';
-
-                    $supplier = '';
-                    $diambilOleh = '';
-
-                    if (preg_match(
-                        '/Supplier:\s*([^|]+)/i',
-                        $keterangan,
-                        $match
-                    )) {
-                        $supplier = trim($match[1]);
-                    }
-
-                    if (preg_match(
-                        '/Diambil Oleh:\s*([^|]+)/i',
-                        $keterangan,
-                        $match
-                    )) {
-                        $diambilOleh = trim($match[1]);
-                    }
-
-                    $dariDivisi = '';
-
-                    if (preg_match(
-                        '/Divisi:\s*([^|]+)/i',
-                        $keterangan,
-                        $match
-                    )) {
-                        $dariDivisi = trim($match[1]);
-                    }
-
-                    fputcsv($handle, CsvSanitizer::sanitizeRow([
-                        $transaksi->tanggal,
-                        ucfirst($transaksi->jenis),
-                        $transaksi->barang->kode_barang ?? '-',
-                        $transaksi->barang->nama_barang ?? '-',
-                        $transaksi->jumlah,
-                        $transaksi->barang->satuan ?? '-',
-                        '-',
-                        $dariDivisi,
-                        $supplier ?: $diambilOleh,
-                        $keterangan,
-                    ]));
-                }
-            });
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+        return view($type === 'selisih-stok' ? 'laporan.selisih' : 'laporan.show', [
+            'type' => $type,
+            'meta' => LaporanBuilder::TYPES[$type],
+            'report' => $report,
+            'filters' => $filters,
+            'kategoris' => LaporanBuilder::kategoriOptions($type !== 'selisih-stok'),
+            'barangs' => $type === 'kartu-stok' ? Barang::withTrashed()->orderBy('nama_barang')->get() : collect(),
         ]);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | CSV Semua Riwayat
-    |--------------------------------------------------------------------------
-    */
-
-    public function exportCsvSemua(): StreamedResponse
+    public function updateStokFisik(UpdateStokFisikRequest $request): RedirectResponse
     {
-        $query = TransaksiStok::with(['barang', 'supplier'])
-            ->orderBy('tanggal');
+        $data = $request->validated();
 
-        return response()->streamDownload(function () use ($query) {
+        $ids = array_map('intval', array_keys($data['stok_fisik']));
+        $barangs = Barang::query()->whereIn('id', $ids)->get()->keyBy('id');
 
-            $handle = fopen('php://output', 'w');
+        foreach ($data['stok_fisik'] as $id => $value) {
+            $barang = $barangs->get((int) $id);
+            if ($barang === null || $value === null || $barang->stok_fisik === (int) $value) {
+                continue;
+            }
 
-            fputcsv($handle, CsvSanitizer::sanitizeRow([
-                'Tanggal',
-                'Tipe',
-                'Kode',
-                'Nama Barang',
-                'Jumlah',
-                'Satuan',
-                'Harga/Nilai',
-                'Dari / Divisi',
-                'Supplier / Diambil Oleh',
-                'Catatan',
-            ]));
+            $barang->fill([
+                'stok_fisik' => (int) $value,
+                'stok_fisik_at' => now(),
+            ])->save();
+        }
 
-            $query->chunk(500, function ($transaksis) use ($handle) {
-                foreach ($transaksis as $transaksi) {
+        return redirect()->route('laporan.show', ['type' => 'selisih-stok', 'kategori' => $request->input('kategori')])
+            ->with('success', 'Stok fisik berhasil diperbarui.');
+    }
 
-                    $keterangan = $transaksi->keterangan ?? '';
+    /**
+     * @param  array<string, mixed>  $report
+     * @param  array<string, mixed>  $filters
+     */
+    private function csv(string $type, array $report, array $filters): StreamedResponse
+    {
+        $period = $type === 'bulanan' ? substr($filters['start'], 0, 7).'-' : '';
+        $filename = $type.'-'.$period.now()->format('Ymd-His').'.csv';
 
-                    $supplier = '';
-                    $diambilOleh = '';
-                    $divisi = '';
+        return response()->streamDownload(function () use ($report) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, array_column($report['columns'], 'label'));
 
-                    if (preg_match(
-                        '/Supplier:\s*([^|]+)/i',
-                        $keterangan,
-                        $match
-                    )) {
-                        $supplier = trim($match[1]);
-                    }
-
-                    if (preg_match(
-                        '/Diambil Oleh:\s*([^|]+)/i',
-                        $keterangan,
-                        $match
-                    )) {
-                        $diambilOleh = trim($match[1]);
-                    }
-
-                    if (preg_match(
-                        '/Divisi:\s*([^|]+)/i',
-                        $keterangan,
-                        $match
-                    )) {
-                        $divisi = trim($match[1]);
-                    }
-
-                    fputcsv($handle, CsvSanitizer::sanitizeRow([
-                        $transaksi->tanggal,
-                        ucfirst($transaksi->jenis),
-                        $transaksi->barang->kode_barang ?? '-',
-                        $transaksi->barang->nama_barang ?? '-',
-                        $transaksi->jumlah,
-                        $transaksi->barang->satuan ?? '-',
-                        '-',
-                        $divisi,
-                        $supplier ?: $diambilOleh,
-                        $keterangan,
-                    ]));
+            foreach ($report['rows'] as $row) {
+                $line = [];
+                foreach ($report['columns'] as $col) {
+                    $value = $row[$col['key']] ?? '';
+                    $line[] = $col['type'] === 'text' ? CsvSanitizer::sanitize($value) : $value;
                 }
-            });
+                fputcsv($out, $line);
+            }
 
-            fclose($handle);
-        }, 'semua-riwayat-transaksi.csv', [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+            if ($report['footer']) {
+                fputcsv($out, []);
+                foreach ($report['footer'] as $label => $value) {
+                    fputcsv($out, [$label, $value]);
+                }
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $report
+     * @param  array<string, mixed>  $filters
+     */
+    private function pdf(string $type, array $report, array $filters): Response
+    {
+        $meta = LaporanBuilder::TYPES[$type];
+
+        return Pdf::loadView('laporan.pdf', compact('report', 'filters', 'meta'))
+            ->setPaper('a4', 'landscape')
+            ->download($type.'-'.now()->format('Ymd-His').'.pdf');
     }
 }

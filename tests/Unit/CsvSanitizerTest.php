@@ -41,11 +41,4 @@ class CsvSanitizerTest extends TestCase
     {
         $this->assertSame('', CsvSanitizer::sanitize(''));
     }
-
-    public function test_sanitize_row_mensanitasi_semua_elemen(): void
-    {
-        $row = ['normal', '=formula', '+plus', '123'];
-        $result = CsvSanitizer::sanitizeRow($row);
-        $this->assertSame(['normal', "'=formula", "'+plus", '123'], $result);
-    }
 }

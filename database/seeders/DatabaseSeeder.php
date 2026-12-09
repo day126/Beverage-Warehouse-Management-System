@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,22 +19,13 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        $initialPassword = env('ADMIN_INITIAL_PASSWORD');
+        $defaultPassword = '1234';
 
-        if (empty($initialPassword) || strlen($initialPassword) < 12) {
-            throw new \RuntimeException(
-                'ADMIN_INITIAL_PASSWORD wajib di-set (min 12 karakter) sebelum seeding. '.
-                'Jangan gunakan password default. Set di .env: ADMIN_INITIAL_PASSWORD=...'
-            );
-        }
+        $this->command?->info("Password default akun seed: {$defaultPassword}");
 
         User::updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'admin@warehouse.com')],
-            [
-                'name' => 'Admin WMS',
-                'password' => Hash::make($initialPassword),
-                'role' => User::ROLE_ADMIN,
-            ]
+            ['name' => 'Manajer Operasional', 'password' => $defaultPassword, 'role' => User::ROLE_MANAJER]
         );
     }
 }

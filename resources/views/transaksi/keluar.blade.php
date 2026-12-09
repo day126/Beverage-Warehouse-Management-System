@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Barang Keluar | Smart WMS Minuman & Bar ERP')
+@section('title', 'Barang Keluar | BevWMS')
 
 @section('content')
 <div class="w-full max-w-3xl mx-auto px-margin py-margin">
@@ -43,7 +43,7 @@
                 <select name="barang_id" required class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60">
                     <option value="">-- Pilih Minuman --</option>
                     @foreach($barangs as $b)
-                        <option value="{{ $b->id }}">{{ $b->nama_barang }} (Stok tersedia: {{ $b->stok }} btl)</option>
+                        <option value="{{ $b->id }}" @selected((int) old('barang_id') === $b->id)>{{ $b->nama_barang }} (Stok tersedia: {{ $b->stok }} btl)</option>
                     @endforeach
                 </select>
             </div>
@@ -53,14 +53,14 @@
                 <div>
                     <label class="block font-label-md text-label-md text-text-primary mb-1">Jumlah Botol Dikeluarkan <span class="text-status-danger">*</span></label>
                     <div class="relative">
-                        <input name="jumlah" required min="1" type="number" value="1" class="w-full h-10 px-3 pr-10 bg-canvas-bg rounded-lg font-tabular-data text-body-sm text-text-primary focus:outline-none border border-border-subtle/60"/>
+                        <input name="jumlah" required min="1" type="number" value="{{ old('jumlah', 1) }}" class="w-full h-10 px-3 pr-10 bg-canvas-bg rounded-lg font-tabular-data text-body-sm text-text-primary focus:outline-none border border-border-subtle/60"/>
                         <span class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-text-muted">btl</span>
                     </div>
                 </div>
 
                 <div>
                     <label class="block font-label-md text-label-md text-text-primary mb-1">Tanggal Pengeluaran <span class="text-status-danger">*</span></label>
-                    <input name="tanggal" required type="date" value="{{ date('Y-m-d') }}" class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60"/>
+                    <input name="tanggal" required type="date" max="{{ now()->toDateString() }}" value="{{ old('tanggal', now()->toDateString()) }}" class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60"/>
                 </div>
             </div>
 
@@ -69,29 +69,28 @@
                 <div>
                     <label class="block font-label-md text-label-md text-text-primary mb-1">Station Bar Tujuan / Divisi</label>
                     <select name="divisi" class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60">
-                        <option value="Bar Speed Rail (Counter A)">Bar Speed Rail (Counter A)</option>
-                        <option value="Back Bar Display (VIP Lounge)">Back Bar Display (VIP Lounge)</option>
-                        <option value="Poolside Bar">Poolside Bar</option>
-                        <option value="Event / Banquet">Event / Banquet</option>
+                        @foreach(['Bar Speed Rail (Counter A)', 'Back Bar Display (VIP Lounge)', 'Poolside Bar', 'Event / Banquet'] as $divisi)
+                            <option value="{{ $divisi }}" @selected(old('divisi') === $divisi)>{{ $divisi }}</option>
+                        @endforeach
                     </select>
                 </div>
 
                 <div>
                     <label class="block font-label-md text-label-md text-text-primary mb-1">Diambil Oleh (Bartender / Staff)</label>
-                    <input name="diambil_oleh" type="text" placeholder="Contoh: Budi Santoso (Head Bartender)" class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60"/>
+                    <input name="diambil_oleh" type="text" value="{{ old('diambil_oleh') }}" placeholder="Contoh: Budi Santoso (Head Bartender)" class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60"/>
                 </div>
             </div>
 
-            <!-- Referensi -->
             <div>
-                <label class="block font-label-md text-label-md text-text-primary mb-1">Nomor Requisition / Nota Permintaan</label>
-                <input name="referensi" type="text" placeholder="REQ-0429-01" class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60"/>
+                <p class="font-body-sm text-body-sm text-text-secondary">Nomor requisition dibuat otomatis setelah transaksi disimpan.</p>
+                <label class="block font-label-md text-label-md text-text-primary mb-1">Referensi tambahan (opsional)</label>
+                <input name="referensi" type="text" value="{{ old('referensi') }}" class="w-full h-10 px-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60"/>
             </div>
 
             <!-- Keterangan -->
             <div>
                 <label class="block font-label-md text-label-md text-text-primary mb-1">Catatan Tambahan</label>
-                <textarea name="keterangan" rows="3" placeholder="Restock shift malam, cocktail testing, dsb..." class="w-full p-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60"></textarea>
+                <textarea name="keterangan" rows="3" placeholder="Restock shift malam, cocktail testing, dsb..." class="w-full p-3 bg-canvas-bg rounded-lg font-body-sm text-body-sm text-text-primary focus:outline-none border border-border-subtle/60">{{ old('keterangan') }}</textarea>
             </div>
 
             <!-- Footer Buttons -->

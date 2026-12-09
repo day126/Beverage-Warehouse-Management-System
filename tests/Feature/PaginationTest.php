@@ -32,14 +32,4 @@ class PaginationTest extends TestCase
         $response->assertOk();
         $this->assertCount(50, $response->viewData('barangs'));
     }
-
-    public function test_export_csv_tidak_timeout(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->get('/laporan/transaksi/csv-bulan?bulan='.now()->month.'&tahun='.now()->year);
-
-        $response->assertOk();
-        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-    }
 }

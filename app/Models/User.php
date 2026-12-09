@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -14,11 +14,17 @@ use Illuminate\Notifications\Notifiable;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    public const ROLE_ADMIN = 'admin';
+    public const ROLE_BARTENDER = 'bartender';
 
-    public const ROLE_MANAGER = 'manager';
+    public const ROLE_HEAD_BAR = 'head_bar';
 
-    public const ROLE_STAFF = 'staff';
+    public const ROLE_MANAJER = 'manajer_operasional';
+
+    public const ROLES = [
+        self::ROLE_BARTENDER => 'Bartender',
+        self::ROLE_HEAD_BAR => 'Head Bar',
+        self::ROLE_MANAJER => 'Manajer Operasional',
+    ];
 
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -36,20 +42,26 @@ class User extends Authenticatable
         ];
     }
 
+    public function transaksiStoks(): HasMany
+    {
+        return $this->hasMany(TransaksiStok::class);
+    }
+
+    /**
+     * @param  string|array<int, string>  $roles
+     */
     public function hasRole(string|array $roles): bool
     {
-        $roles = (array) $roles;
-
-        return in_array($this->role, $roles, true);
+        return in_array($this->role, (array) $roles, true);
     }
 
-    public function isAdmin(): bool
+    public function isManajer(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
+        return $this->role === self::ROLE_MANAJER;
     }
 
-    public function isManager(): bool
+    public function getRoleLabelAttribute(): string
     {
-        return $this->role === self::ROLE_MANAGER;
+        return self::ROLES[$this->role] ?? (string) $this->role;
     }
 }

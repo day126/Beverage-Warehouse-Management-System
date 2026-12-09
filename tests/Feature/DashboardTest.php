@@ -18,7 +18,7 @@ class DashboardTest extends TestCase
         $this->actingAs($user)
             ->get('/')
             ->assertOk()
-            ->assertSee('0 SKU terdaftar')
+            ->assertSee('0 SKU')
             ->assertDontSee('Cointreau Triple Sec');
     }
 
@@ -43,15 +43,13 @@ class DashboardTest extends TestCase
             'stok' => 5,
             'stok_minimum' => 3,
             'ukuran_ml' => 700,
-            'hpp' => '100000.00',
         ]);
 
         $this->actingAs($user)
             ->get('/')
             ->assertOk()
-            ->assertSee('1 SKU terdaftar')
-            ->assertSee('5 btl')
+            ->assertSee('1 SKU')
             ->assertSee('3.500 ml')
-            ->assertSee('50 pts');
+            ->assertDontSee('Dashboard Gin 700ml');
     }
 }

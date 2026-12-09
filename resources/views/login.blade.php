@@ -3,117 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Smart WMS Minuman & Bar ERP</title>
-
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com" rel="preconnect"/>
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+    <title>Login | BevWMS</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.18),transparent_30%),linear-gradient(135deg,#ecfdf5_0%,#eef5f4_28%,#f8fafc_100%)] font-sans p-4 md:p-8">
-    <div class="mx-auto flex w-full max-w-6xl items-center justify-center min-h-[calc(100vh-2rem)]">
-        <div class="grid w-full overflow-hidden rounded-[32px] border border-emerald-100 bg-white/80 shadow-[0_30px_80px_rgba(15,23,42,0.12)] backdrop-blur-xl md:grid-cols-[1.15fr_0.85fr]">
-            <div class="relative hidden overflow-hidden bg-[linear-gradient(145deg,#163b32_0%,#0f2d27_45%,#1f4d42_100%)] p-8 text-white md:flex md:flex-col md:justify-between">
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(142,240,212,0.18),transparent_25%),radial-gradient(circle_at_bottom_right,_rgba(56,189,248,0.12),transparent_28%)]"></div>
-                <div class="relative z-10">
-                    <div class="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 backdrop-blur-sm">
-                        <span class="material-symbols-outlined text-base text-emerald-200">warehouse</span>
-                        <span class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-100">Smart WMS</span>
-                    </div>
-                </div>
+<body class="min-h-screen overflow-x-hidden bg-[linear-gradient(135deg,#082f49_0%,#0369a1_52%,#0f766e_100%)] font-sans text-white">
+    <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+        <div class="auth-blob absolute -top-32 -left-24 h-96 w-96 rounded-full bg-[#00b4d8]/35 blur-3xl"></div>
+        <div class="auth-blob absolute top-1/3 -right-32 h-[28rem] w-[28rem] rounded-full bg-[#0077b6]/40 blur-3xl" style="animation-delay:-6s"></div>
+        <div class="auth-blob absolute -bottom-40 left-1/3 h-96 w-96 rounded-full bg-[#00b4d8]/25 blur-3xl" style="animation-delay:-12s"></div>
+        <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:48px_48px]"></div>
+    </div>
 
-                <div class="relative z-10 space-y-5">
-                    <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 shadow-lg shadow-emerald-950/20 backdrop-blur-sm">
-                        <span class="material-symbols-outlined text-4xl text-emerald-200">inventory_2</span>
-                    </div>
+    <div class="relative mx-auto flex min-h-screen w-full max-w-6xl items-center justify-center p-4 md:p-8">
+        <div class="anim-fade-up grid w-full overflow-hidden rounded-[2rem] border border-white/20 bg-white/10 shadow-[0_32px_90px_rgba(8,47,73,0.42)] backdrop-blur-xl md:grid-cols-[1.08fr_0.92fr]">
+            <div class="relative hidden flex-col justify-center gap-10 bg-[linear-gradient(155deg,#ffffff_0%,#ecfeff_58%,#cffafe_100%)] p-10 md:flex lg:p-14">
+                <div class="space-y-6">
+                    <x-logo class="auth-float" />
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-100/80">Warehouse F&B</p>
-                        <h1 class="mt-3 text-4xl font-bold tracking-tight">Control your cellar in real time.</h1>
+                        <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-700">Beverage Warehouse</p>
+                        <h1 class="mt-3 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 lg:text-5xl">Kendalikan stok minuman<br><span class="text-cyan-600">secara real-time.</span></h1>
                     </div>
-                    <p class="max-w-md text-sm leading-6 text-emerald-50/80">
-                        Platform untuk mengelola stok minuman, supplier, transaksi masuk-keluar, stock opname, dan resep cocktail dalam satu dashboard modern.
+                    <p class="max-w-md text-sm font-medium leading-6 text-slate-600">
+                        Kelola stok minuman, barang masuk dan keluar, riwayat transaksi, serta laporan dalam satu dashboard modern.
                     </p>
                 </div>
 
-                <div class="relative z-10 grid gap-3 sm:grid-cols-3">
-                    <div class="rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur-sm">
-                        <div class="text-[10px] uppercase tracking-[0.18em] text-emerald-100/70">Stok</div>
-                        <div class="mt-2 text-xl font-bold">Live</div>
-                    </div>
-                    <div class="rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur-sm">
-                        <div class="text-[10px] uppercase tracking-[0.18em] text-emerald-100/70">Opname</div>
-                        <div class="mt-2 text-xl font-bold">Audit</div>
-                    </div>
-                    <div class="rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur-sm">
-                        <div class="text-[10px] uppercase tracking-[0.18em] text-emerald-100/70">Laporan</div>
-                        <div class="mt-2 text-xl font-bold">Clear</div>
-                    </div>
+                <div class="grid gap-3 sm:grid-cols-3">
+                    @foreach([['Stok', 'Live', 'sensors'], ['Transaksi', 'Tercatat', 'receipt_long'], ['Laporan', 'Jelas', 'insights']] as $i => $f)
+                        <div class="anim-fade-up rounded-2xl border border-[#0077b6]/20 bg-white p-3 shadow-sm" style="animation-delay: {{ 0.3 + $i * 0.12 }}s">
+                            <span class="material-symbols-outlined text-[#0077b6] text-xl">{{ $f[2] }}</span>
+                            <div class="mt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#03045e]">{{ $f[0] }}</div>
+                            <div class="text-lg font-extrabold text-[#0077b6]">{{ $f[1] }}</div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 
-            <div class="flex items-center justify-center p-6 sm:p-8 lg:p-10">
-                <div class="w-full max-w-md">
-                    <div class="mb-7 text-center md:text-left">
-                        <div class="mx-auto mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#163b32_0%,#1c4d42_100%)] text-white shadow-lg shadow-emerald-900/15 md:mx-0">
-                            <span class="material-symbols-outlined text-3xl text-emerald-200">warehouse</span>
-                        </div>
-                        <h2 class="text-2xl font-bold tracking-tight text-slate-900">Masuk ke Sistem</h2>
-                        <p class="mt-2 text-sm text-slate-500">Gunakan kredensial akun warehouse Anda.</p>
+            <div class="flex items-center justify-center bg-white p-6 text-slate-900 sm:p-10 lg:p-14">
+                <div class="w-full max-w-sm">
+                    <div class="anim-fade-up mb-8 text-center md:text-left">
+                        <x-logo class="mb-7 md:hidden" />
+                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">BevWMS Console</p>
+                        <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Selamat datang</h2>
+                        <p class="mt-2 text-sm leading-6 text-slate-500">Masuk untuk memantau inventaris dan operasional gudang minuman Anda.</p>
                     </div>
 
                     @if ($errors->any())
-                        <div class="mb-5 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                        <div class="auth-shake mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700" role="alert">
                             <span class="material-symbols-outlined text-base shrink-0">error</span>
                             <span>{{ $errors->first() }}</span>
                         </div>
                     @endif
 
-                    <form action="/login" method="POST" class="space-y-4">
+                    <form action="/login" method="POST" class="space-y-5" id="loginForm">
                         @csrf
-
-                        <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Username atau Email</label>
+                        <div class="anim-fade-up" style="animation-delay:.1s">
+                            <label for="email" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">Username atau Email</label>
                             <div class="relative">
-                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">mail</span>
-                                <input
-                                    type="text"
-                                    name="email"
-                                    autocomplete="username"
-                                    class="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none"
-                                    value="{{ old('email') }}"
-                                    placeholder="admin atau nama@gudang.com"
-                                    required
-                                >
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-lg text-slate-400">mail</span>
+                                <input id="email" type="text" name="email" autocomplete="username" required value="{{ old('email') }}" placeholder="admin atau nama@gudang.com"
+                                    class="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3 text-sm text-[#03045e] placeholder:text-slate-400 transition focus:border-[#00b4d8] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#00b4d8]/20">
                             </div>
                         </div>
 
-                        <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Kata Sandi</label>
+                        <div class="anim-fade-up" style="animation-delay:.2s">
+                            <label for="password" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">Kata Sandi</label>
                             <div class="relative">
-                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">lock</span>
-                                <input
-                                    type="password"
-                                    name="password"
-                                    autocomplete="current-password"
-                                    class="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none"
-                                    placeholder="••••••••"
-                                    required
-                                >
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-lg text-slate-400">lock</span>
+                                <input id="password" type="password" name="password" autocomplete="current-password" required placeholder="••••••••"
+                                    class="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-11 text-sm text-[#03045e] placeholder:text-slate-400 transition focus:border-[#00b4d8] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#00b4d8]/20">
+                                <button type="button" id="togglePassword" aria-label="Tampilkan kata sandi" class="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                                    <span class="material-symbols-outlined text-lg">visibility</span>
+                                </button>
                             </div>
                         </div>
 
-                        <div class="flex justify-end">
-                            <a href="{{ route('password.request') }}" class="text-sm text-emerald-700 hover:underline">Lupa Password?</a>
+                        <div class="anim-fade-up flex justify-end" style="animation-delay:.3s">
+                            <a href="{{ route('password.request') }}" class="text-sm font-medium text-[#0077b6] hover:underline">Lupa password?</a>
                         </div>
 
-                        <div class="pt-2">
-                            <button
-                                type="submit"
-                                class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#163b32_0%,#1d4d42_100%)] text-sm font-semibold text-white shadow-[0_15px_30px_rgba(22,59,50,0.22)] transition-transform hover:-translate-y-0.5"
-                            >
+                        <div class="anim-fade-up" style="animation-delay:.4s">
+                            <button type="submit" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-500 text-sm font-bold text-white shadow-lg shadow-cyan-600/25 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-600/30 active:translate-y-0">
                                 <span class="material-symbols-outlined text-lg">login</span>
                                 Masuk Dashboard
                             </button>
@@ -124,8 +95,15 @@
         </div>
     </div>
 
-    <div class="mt-6 text-center text-xs text-slate-500">
-        &copy; {{ date('Y') }} Smart WMS • Warehouse F&B Cellar System
-    </div>
+    <p class="relative pb-6 text-center text-xs text-cyan-100/75">&copy; {{ date('Y') }} BevWMS &bull; Beverage Warehouse Management System</p>
+
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const input = document.getElementById('password');
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            this.querySelector('span').textContent = show ? 'visibility_off' : 'visibility';
+        });
+    </script>
 </body>
 </html>

@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Barang extends Model
 {
+    use SoftDeletes;
+
+    public const CRITICAL_STOCK_THRESHOLD = 2;
+
     protected $fillable = [
         'kode_barang',
         'nama_barang',
@@ -18,16 +22,16 @@ class Barang extends Model
         'lokasi',
         'keterangan',
         'ukuran_ml',
-        'hpp',
-        'supplier',
-        'supplier_id',
+        'stok_fisik',
+        'stok_fisik_at',
     ];
 
     protected function casts(): array
     {
         return [
             'ukuran_ml' => 'integer',
-            'hpp' => 'decimal:2',
+            'stok_fisik' => 'integer',
+            'stok_fisik_at' => 'datetime',
         ];
     }
 
@@ -36,30 +40,10 @@ class Barang extends Model
         return $this->hasMany(TransaksiStok::class);
     }
 
-    public function purchaseOrders(): HasMany
-    {
-        return $this->hasMany(PurchaseOrder::class);
-    }
-
-    public function supplierRelation(): BelongsTo
-    {
-        return $this->belongsTo(Supplier::class, 'supplier_id');
-    }
-
-    public function stockOpnames(): HasMany
-    {
-        return $this->hasMany(StockOpname::class);
-    }
-
-    public function recipeIngredients(): HasMany
-    {
-        return $this->hasMany(RecipeIngredient::class);
-    }
-
     /**
-     * Get bottle size in ml (extracted from name or default 700ml).
+     * Ukuran botol dalam ml (dari kolom, nama barang, atau default 700ml).
      */
-    public function getUkuranMlAttribute()
+    public function getUkuranMlAttribute(): int
     {
         if (isset($this->attributes['ukuran_ml'])) {
             return (int) $this->attributes['ukuran_ml'];
@@ -72,88 +56,17 @@ class Barang extends Model
         return 700;
     }
 
-    /**
-     * Total liquid volume in ml.
-     */
-    public function getVolumeMlAttribute()
+    public function getVolumeMlAttribute(): int
     {
         return ($this->stok ?? 0) * $this->ukuran_ml;
     }
 
-    /**
-     * Poin untuk satu botol.
-     */
-    public function getPoinAttribute(): float
-    {
-        $pointRule = PointRule::query()
-            ->where('volume_ml', $this->ukuran_ml)
-            ->value('points');
-
-        if ($pointRule !== null) {
-            return (float) $pointRule;
-        }
-
-        $mlPerPoint = (int) (WarehouseSetting::current()->milliliters_per_point ?? 70);
-        $mlPerPoint = $mlPerPoint > 0 ? $mlPerPoint : 70;
-
-        return $this->ukuran_ml > 0
-            ? round($this->ukuran_ml / $mlPerPoint, 1)
-            : 0.0;
-    }
-
     public function getIsCriticalAttribute(): bool
     {
-        $threshold = (int) (WarehouseSetting::current()->critical_stock_threshold ?? 2);
-        $threshold = $threshold >= 0 ? $threshold : 2;
-
-        return $this->stok <= $threshold;
+        return $this->stok <= self::CRITICAL_STOCK_THRESHOLD;
     }
 
-    /**
-     * Saldo poin konversi (70ml = 1.0 poin).
-     */
-    public function getSaldoPoinAttribute(): float
-    {
-        $pointRule = PointRule::query()
-            ->where('volume_ml', $this->ukuran_ml)
-            ->value('points');
-
-        if ($pointRule !== null) {
-            return round((float) $pointRule * ($this->stok ?? 0), 2);
-        }
-
-        $mlPerPoint = (int) (WarehouseSetting::current()->milliliters_per_point ?? 70);
-        $mlPerPoint = $mlPerPoint > 0 ? $mlPerPoint : 70;
-
-        return $this->volume_ml > 0
-            ? round($this->volume_ml / $mlPerPoint, 1)
-            : 0.0;
-    }
-
-    /**
-     * HPP / harga per botol.
-     */
-    public function getHppAttribute(): ?string
-    {
-        if (isset($this->attributes['hpp'])) {
-            return $this->attributes['hpp'];
-        }
-
-        return null;
-    }
-
-    /**
-     * Biaya per ml.
-     */
-    public function getBiayaPerMlAttribute()
-    {
-        return $this->ukuran_ml > 0 ? round($this->hpp / $this->ukuran_ml, 1) : 0;
-    }
-
-    /**
-     * Status stok badge label.
-     */
-    public function getStatusLabelAttribute()
+    public function getStatusLabelAttribute(): string
     {
         $stok = $this->stok ?? 0;
         $min = $this->stok_minimum ?? 3;
@@ -169,39 +82,18 @@ class Barang extends Model
         return 'Aman';
     }
 
-    /**
-     * Producer / Brand.
-     */
-    public function getBrandAttribute()
+    public function getBrandAttribute(): string
     {
-        if (! empty($this->keterangan)) {
-            $description = trim($this->keterangan);
-
-            if (str_starts_with($description, 'Brand:')) {
-                return trim(substr($description, strlen('Brand:')));
-            }
-
-            return $description;
+        if (empty($this->keterangan)) {
+            return '';
         }
 
-        $brands = [
-            'Absolut' => 'Pernod Ricard',
-            'Bombay' => 'Bacardi Ltd',
-            'Bacardi' => 'Bacardi Ltd',
-            'Cuervo' => 'Becle S.A.',
-            'Johnnie' => 'Diageo',
-            'Cointreau' => 'Rémy Cointreau',
-            'Bols' => 'Lucas Bols',
-            'Disaronno' => 'Illva Saronno',
-            'Hendrick' => 'William Grant & Sons',
-        ];
+        $description = trim($this->keterangan);
 
-        foreach ($brands as $key => $brand) {
-            if (stripos($this->nama_barang, $key) !== false) {
-                return $brand;
-            }
+        if (str_starts_with($description, 'Brand:')) {
+            return trim(substr($description, strlen('Brand:')));
         }
 
-        return '';
+        return $description;
     }
 }

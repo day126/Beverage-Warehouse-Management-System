@@ -5,93 +5,55 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <meta content="web_dashboard" name="shell-type"/>
     <meta name="csrf-token" content="{{ csrf_token() }}"/>
-    <title>@yield('title', 'Smart WMS - Minuman & Bar ERP')</title>
-
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com" rel="preconnect"/>
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-
-    <style>
-        @layer base {
-            html, body {
-                margin: 0;
-                padding: 0;
-            }
-            body {
-                overscroll-behavior: none;
-            }
-            main > :first-child {
-                margin-top: 0 !important;
-            }
-            main > :last-child {
-                margin-bottom: 0 !important;
-            }
-        }
-        ::-webkit-scrollbar {
-            display: none;
-        }
-        /* Material symbols sizing fix */
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-            user-select: none;
-            vertical-align: middle;
-        }
-    </style>
+    <title>@yield('title', config('app.name').' - Beverage Warehouse Management System')</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="bg-canvas-bg font-body-md text-text-primary min-h-screen">
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
     <!-- Sidebar -->
     @include('layouts.sidebar')
     <button id="sidebarBackdrop" class="fixed inset-0 z-40 hidden bg-sidebar-base/50 md:hidden" type="button" aria-label="Tutup menu"></button>
 
     <!-- Main Content Area -->
-    <div class="pl-0 md:pl-64">
+    <div class="app-shell">
         <!-- Top Header -->
         @include('layouts.header')
 
         <!-- Main Body -->
-        <main class="relative pt-16 bg-canvas-bg min-h-screen">
-            <!-- Flash Message -->
-            @if(session('success'))
-                <div class="mx-margin mt-margin p-space-md rounded-xl bg-status-safe-bg border border-status-safe/30 text-secondary flex items-center justify-between shadow-sm">
-                    <div class="flex items-center gap-space-sm">
-                        <span class="material-symbols-outlined text-headline-md text-status-safe">check_circle</span>
-                        <span class="font-body-md font-medium">{{ session('success') }}</span>
-                    </div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-secondary hover:text-text-primary">
-                        <span class="material-symbols-outlined text-body-lg">close</span>
-                    </button>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="mx-margin mt-margin p-space-md rounded-xl bg-status-danger-bg border border-status-danger/30 text-status-danger flex items-center justify-between shadow-sm">
-                    <div class="flex items-center gap-space-sm">
-                        <span class="material-symbols-outlined text-headline-md">error</span>
-                        <span class="font-body-md font-medium">{{ session('error') }}</span>
-                    </div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-status-danger hover:text-text-primary">
-                        <span class="material-symbols-outlined text-body-lg">close</span>
-                    </button>
+        <main class="relative min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(6,182,212,0.08),transparent_28rem)] pt-18">
+            @if(session('success') || session('error'))
+                <div class="toast-stack" id="toastStack">
+                    @if(session('success'))
+                        <div class="toast toast-success" role="status">
+                            <span class="material-symbols-outlined">check_circle</span>
+                            <span class="flex-1 text-sm font-medium">{{ session('success') }}</span>
+                            <button type="button" data-toast-close aria-label="Tutup"><span class="material-symbols-outlined text-base">close</span></button>
+                        </div>
+                    @endif
+                    @if(session('error'))
+                        <div class="toast toast-error" role="alert">
+                            <span class="material-symbols-outlined">error</span>
+                            <span class="flex-1 text-sm font-medium">{{ session('error') }}</span>
+                            <button type="button" data-toast-close aria-label="Tutup"><span class="material-symbols-outlined text-base">close</span></button>
+                        </div>
+                    @endif
                 </div>
             @endif
 
             @if($errors->any())
-                <div role="alert" class="mx-margin mt-margin p-space-md rounded-xl bg-status-danger-bg border border-status-danger/30 text-status-danger shadow-sm">
-                    <p class="font-label-md text-label-md font-semibold">Periksa kembali data yang dimasukkan:</p>
-                    <ul class="mt-1 list-disc pl-5 font-body-sm text-body-sm">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <div role="alert" class="mx-margin mt-margin p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 shadow-sm flex gap-3">
+                    <span class="material-symbols-outlined text-red-600">error</span>
+                    <div>
+                        <p class="text-sm font-semibold">Periksa kembali data yang dimasukkan:</p>
+                        <ul class="mt-1 list-disc pl-5 text-sm">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </div>
             @endif
-
             @yield('content')
         </main>
     </div>
@@ -105,6 +67,10 @@
             const sidebar = document.getElementById('appSidebar');
             const backdrop = document.getElementById('sidebarBackdrop');
             const toggle = document.getElementById('sidebarToggle');
+            const collapse = document.getElementById('sidebarCollapse');
+            const body = document.body;
+
+            if (localStorage.getItem('sidebarCollapsed') === '1') body.classList.add('sidebar-collapsed');
 
             function closeSidebar() {
                 sidebar.classList.add('-translate-x-full');
@@ -118,11 +84,33 @@
                 backdrop.classList.toggle('hidden', isOpen);
                 toggle.setAttribute('aria-expanded', String(!isOpen));
             });
-
             backdrop.addEventListener('click', closeSidebar);
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') closeSidebar();
+
+            collapse.addEventListener('click', function () {
+                const collapsed = body.classList.toggle('sidebar-collapsed');
+                localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0');
             });
+
+            const menuButton = document.getElementById('userMenuButton');
+            const menuPanel = document.getElementById('userMenuPanel');
+            menuButton.addEventListener('click', function (event) {
+                event.stopPropagation();
+                const hidden = menuPanel.classList.toggle('hidden');
+                menuButton.setAttribute('aria-expanded', String(!hidden));
+            });
+            document.addEventListener('click', function (event) {
+                if (!menuPanel.contains(event.target)) menuPanel.classList.add('hidden');
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') { closeSidebar(); menuPanel.classList.add('hidden'); }
+            });
+
+            document.querySelectorAll('[data-toast-close]').forEach(function (b) {
+                b.addEventListener('click', function () { b.closest('.toast').remove(); });
+            });
+            setTimeout(function () {
+                document.querySelectorAll('.toast').forEach(function (t) { t.remove(); });
+            }, 6000);
         });
     </script>
     @stack('scripts')

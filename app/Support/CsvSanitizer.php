@@ -19,9 +19,4 @@ class CsvSanitizer
 
         return $value;
     }
-
-    public static function sanitizeRow(array $row): array
-    {
-        return array_map([self::class, 'sanitize'], $row);
-    }
 }

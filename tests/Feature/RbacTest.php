@@ -3,152 +3,185 @@
 namespace Tests\Feature;
 
 use App\Models\Barang;
-use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class RbacTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function createBarang(): Barang
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function allRoles(): array
+    {
+        return [
+            'bartender' => [User::ROLE_BARTENDER],
+            'head bar' => [User::ROLE_HEAD_BAR],
+            'manajer' => [User::ROLE_MANAJER],
+        ];
+    }
+
+    private function userWithRole(string $role): User
+    {
+        return User::factory()->create(['role' => $role]);
+    }
+
+    private function createBarang(int $stok = 10): Barang
     {
         return Barang::create([
-            'kode_barang' => 'GIN-RBAC',
+            'kode_barang' => 'GIN-RBAC-'.Str::random(4),
             'nama_barang' => 'RBAC Gin',
             'kategori' => 'Spirits',
             'satuan' => 'Botol',
-            'stok' => 0,
+            'stok' => $stok,
             'stok_minimum' => 2,
             'ukuran_ml' => 700,
         ]);
     }
 
-    public function test_admin_bisa_akses_settings(): void
+    #[DataProvider('allRoles')]
+    public function test_semua_role_bisa_melihat_dashboard_stok_dan_riwayat(string $role): void
     {
-        $admin = User::factory()->admin()->create();
+        $user = $this->userWithRole($role);
 
-        $this->actingAs($admin)->get('/pengaturan')->assertOk();
-    }
-
-    public function test_manager_bisa_akses_settings(): void
-    {
-        $manager = User::factory()->manager()->create();
-
-        $this->actingAs($manager)->get('/pengaturan')->assertOk();
-    }
-
-    public function test_staff_bisa_akses_settings(): void
-    {
-        $staff = User::factory()->create();
-
-        $this->actingAs($staff)->get('/pengaturan')->assertOk();
-    }
-
-    public function test_admin_dan_manager_bisa_hapus_barang(): void
-    {
-        foreach ([User::ROLE_ADMIN, User::ROLE_MANAGER] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $barang = $this->createBarang();
-
-            $this->actingAs($user)->delete("/barang/{$barang->id}")->assertRedirect();
-            $this->assertDatabaseMissing('barangs', ['id' => $barang->id]);
+        foreach (['/', '/barang', '/transaksi'] as $url) {
+            $this->actingAs($user)->get($url)->assertOk();
         }
     }
 
-    public function test_staff_tidak_bisa_hapus_barang(): void
+    public function test_manajer_melihat_menu_riwayat_transaksi(): void
     {
-        $staff = User::factory()->create();
-        $barang = $this->createBarang();
+        $manajer = $this->userWithRole(User::ROLE_MANAJER);
 
-        $this->actingAs($staff)->delete("/barang/{$barang->id}")->assertForbidden();
-        $this->assertDatabaseHas('barangs', ['id' => $barang->id]);
+        $this->actingAs($manajer)
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Riwayat Transaksi')
+            ->assertSee('/transaksi', false);
     }
 
-    public function test_staff_tidak_bisa_buka_form_create_barang(): void
+    #[DataProvider('allRoles')]
+    public function test_menu_fitur_yang_dihapus_tidak_ada(string $role): void
     {
-        $staff = User::factory()->create();
+        $user = $this->userWithRole($role);
 
-        $this->actingAs($staff)
-            ->get('/barang/create')
-            ->assertForbidden();
+        foreach (['/pengaturan', '/resep', '/suppliers', '/stock-opname', '/purchase-orders'] as $url) {
+            $this->actingAs($user)->get($url)->assertNotFound();
+        }
     }
 
-    public function test_staff_bisa_transaksi_masuk(): void
+    public function test_bartender_dan_head_bar_bisa_barang_keluar(): void
     {
-        $staff = User::factory()->create();
+        foreach ([User::ROLE_BARTENDER, User::ROLE_HEAD_BAR] as $role) {
+            $user = $this->userWithRole($role);
+            $barang = $this->createBarang();
+
+            $this->actingAs($user)->get('/transaksi/keluar')->assertOk();
+            $this->actingAs($user)->post('/transaksi/keluar', [
+                'submission_token' => (string) Str::uuid(),
+                'barang_id' => $barang->id,
+                'jumlah' => 3,
+                'tanggal' => now()->format('Y-m-d'),
+            ])->assertRedirect();
+
+            $this->assertSame(7, $barang->fresh()->stok);
+            $this->assertDatabaseHas('transaksi_stoks', [
+                'barang_id' => $barang->id,
+                'jenis' => 'keluar',
+                'user_id' => $user->id,
+            ]);
+        }
+    }
+
+    public function test_manajer_tidak_bisa_barang_keluar(): void
+    {
+        $manajer = $this->userWithRole(User::ROLE_MANAJER);
         $barang = $this->createBarang();
 
-        $this->actingAs($staff)->post('/transaksi/masuk', [
+        $this->actingAs($manajer)->get('/transaksi/keluar')->assertForbidden();
+        $this->actingAs($manajer)->post('/transaksi/keluar', [
             'submission_token' => (string) Str::uuid(),
             'barang_id' => $barang->id,
-            'jumlah' => 3,
+            'jumlah' => 1,
             'tanggal' => now()->format('Y-m-d'),
+        ])->assertForbidden();
+
+        $this->assertSame(10, $barang->fresh()->stok);
+    }
+
+    public function test_bartender_tidak_bisa_kelola_barang_tapi_manajer_dan_head_bar_bisa(): void
+    {
+        foreach ([User::ROLE_BARTENDER] as $role) {
+            $user = $this->userWithRole($role);
+            $barang = $this->createBarang();
+
+            $this->actingAs($user)->get('/barang/create')->assertForbidden();
+            $this->actingAs($user)->delete("/barang/{$barang->id}")->assertForbidden();
+            $this->assertDatabaseHas('barangs', ['id' => $barang->id]);
+        }
+
+        foreach ([User::ROLE_MANAJER, User::ROLE_HEAD_BAR] as $role) {
+            $user = $this->userWithRole($role);
+            $barang = $this->createBarang(0);
+
+            $this->actingAs($user)->get('/barang/create')->assertOk();
+            $this->actingAs($user)->delete("/barang/{$barang->id}")->assertRedirect();
+            $this->assertSoftDeleted($barang);
+        }
+    }
+
+    public function test_hanya_manajer_bisa_kelola_pengguna(): void
+    {
+        foreach ([User::ROLE_BARTENDER, User::ROLE_HEAD_BAR] as $role) {
+            $this->actingAs($this->userWithRole($role))->get('/pengguna')->assertForbidden();
+        }
+
+        $manajer = $this->userWithRole(User::ROLE_MANAJER);
+
+        $this->actingAs($manajer)->get('/pengguna')->assertOk();
+        $this->actingAs($manajer)->post('/pengguna', [
+            'name' => 'Bartender Baru',
+            'email' => 'bartender-baru@warehouse.test',
+            'role' => User::ROLE_BARTENDER,
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
         ])->assertRedirect();
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'bartender-baru@warehouse.test',
+            'role' => User::ROLE_BARTENDER,
+        ]);
     }
 
-    public function test_staff_tidak_bisa_manage_users(): void
+    public function test_manajer_tidak_bisa_menghapus_atau_mengubah_role_diri_sendiri(): void
     {
-        $staff = User::factory()->create();
+        $manajer = $this->userWithRole(User::ROLE_MANAJER);
 
-        $this->actingAs($staff)->post('/pengaturan/pengguna', [
-            'name' => 'User Baru',
-            'email' => 'user-baru@warehouse.test',
+        $this->actingAs($manajer)->delete("/pengguna/{$manajer->id}")->assertRedirect();
+        $this->assertDatabaseHas('users', ['id' => $manajer->id]);
+
+        $this->actingAs($manajer)->put("/pengguna/{$manajer->id}", [
+            'name' => $manajer->name,
+            'email' => $manajer->email,
+            'role' => User::ROLE_BARTENDER,
+        ]);
+        $this->assertSame(User::ROLE_MANAJER, $manajer->fresh()->role);
+    }
+
+    public function test_role_tidak_valid_ditolak(): void
+    {
+        $manajer = $this->userWithRole(User::ROLE_MANAJER);
+
+        $this->actingAs($manajer)->post('/pengguna', [
+            'name' => 'Admin Lama',
+            'email' => 'admin-lama@warehouse.test',
+            'role' => 'admin',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertForbidden();
-    }
-
-    public function test_manager_tidak_bisa_manage_users(): void
-    {
-        $manager = User::factory()->manager()->create();
-
-        $this->actingAs($manager)->post('/pengaturan/pengguna', [
-            'name' => 'User Baru',
-            'email' => 'manager-tambah-user@warehouse.test',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-        ])->assertForbidden();
-    }
-
-    public function test_staff_bisa_akses_halaman_pengaturan_tapi_tidak_kelola_users(): void
-    {
-        $staff = User::factory()->create();
-
-        $this->actingAs($staff)->get('/pengaturan')->assertOk();
-        $this->actingAs($staff)->post('/pengaturan/pengguna', [
-            'name' => 'User Baru',
-            'email' => 'staff-tambah-user@warehouse.test',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-        ])->assertForbidden();
-    }
-
-    public function test_staff_bisa_update_pengaturan_umum(): void
-    {
-        $staff = User::factory()->create();
-
-        $this->actingAs($staff)->put('/pengaturan', [
-            'milliliters_per_point' => 70,
-            'default_stock_minimum' => 5,
-        ])->assertRedirect();
-    }
-
-    public function test_staff_tidak_bisa_hapus_supplier(): void
-    {
-        $staff = User::factory()->create();
-        $supplier = Supplier::create(['name' => 'PT RBAC Test', 'is_active' => true]);
-
-        $this->actingAs($staff)->delete("/suppliers/{$supplier->id}")->assertForbidden();
-    }
-
-    public function test_manager_bisa_hapus_supplier(): void
-    {
-        $manager = User::factory()->manager()->create();
-        $supplier = Supplier::create(['name' => 'PT RBAC Test 2', 'is_active' => true]);
-
-        $this->actingAs($manager)->delete("/suppliers/{$supplier->id}")->assertRedirect();
+        ])->assertSessionHasErrors('role');
     }
 }
